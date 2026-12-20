@@ -1305,6 +1305,7 @@
           <p>Material de estudio. No sustituye práctica de laboratorio ni el criterio del profesor.</p>
           <p><strong>Enlace del taller</strong><br /><a href="${base}" target="_blank" rel="noopener">${base}</a></p>
           <p class="muted">Móvil: menú del navegador → <strong>Añadir a pantalla de inicio</strong>.</p>
+          <p><a href="#/legal">Términos y privacidad</a></p>
         </div>
         <div class="ficha prueba-publica">
           <h2>Prueba abierta</h2>
@@ -1320,6 +1321,19 @@
           }
         </div>
         <p><a href="#/mapa">Volver al temario</a></p>
+      </article>`;
+  }
+
+  function htmlLegal() {
+    return `
+      <article class="pagina">
+        <h1>Términos y privacidad</h1>
+        <div class="ficha">
+          <p>Taller didáctico con pila de 9 V. No sustituye laboratorio oficial ni certificación.</p>
+          <p>Progreso en este navegador; sin cuenta ni servidor. Gráficos propios; audio generado en el dispositivo.</p>
+          <p>Prueba abierta gratuita. Opiniones vía Google Form (política de Google).</p>
+        </div>
+        <p><a href="#/uso">Volver a Uso</a></p>
       </article>`;
   }
 
@@ -1341,6 +1355,7 @@
     else if (ruta.seccion === "practica") vista.innerHTML = htmlPractica(ruta.id);
     else if (ruta.seccion === "repaso") vista.innerHTML = htmlRepaso();
     else if (ruta.seccion === "uso") vista.innerHTML = htmlUso();
+    else if (ruta.seccion === "legal") vista.innerHTML = htmlLegal();
     else vista.innerHTML = htmlMapa();
     window.scrollTo(0, 0);
     sincronizar();
