@@ -1,0 +1,19 @@
+{
+  "name": "Taller 9V",
+  "short_name": "Taller 9V",
+  "description": "Electrónica básica del primer semestre, en dibujos que se mueven.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0F1419",
+  "theme_color": "#0F1419",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "icono.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

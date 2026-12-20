@@ -1,0 +1,8 @@
+node_modules/
+android/
+dist/
+dist-desktop/
+tour-video/
+.DS_Store
+Thumbs.db
+*.apk

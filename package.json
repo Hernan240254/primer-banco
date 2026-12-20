@@ -1,0 +1,53 @@
+{
+  "name": "primer-banco",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Laboratorio visual de electrónica básica para el primer semestre.",
+  "main": "electron/main.cjs",
+  "author": "Taller 9V",
+  "scripts": {
+    "desktop": "electron .",
+    "build": "node scripts/build-dist.mjs",
+    "dist:win": "electron-builder --win portable"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.4",
+    "@capacitor/cli": "^6.2.4",
+    "@capacitor/core": "^6.2.4"
+  },
+  "devDependencies": {
+    "electron": "^34.5.8",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.primerbanco.app",
+    "productName": "Taller 9V",
+    "copyright": "Copyright © Taller 9V",
+    "directories": {
+      "output": "dist-desktop"
+    },
+    "files": [
+      "electron/**/*",
+      "www/**/*"
+    ],
+    "win": {
+      "signAndEditExecutable": false,
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Primer-banco-Windows.${ext}"
+    },
+    "portable": {
+      "artifactName": "Primer-banco-Windows.exe"
+    }
+  },
+  "allowScripts": {
+    "electron@34.5.8": true
+  }
+}

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F1419" />
+  <meta name="description" content="Taller 9V: electrónica básica con pila de 9 V. Ley de Ohm, códigos de color, LED, divisor, RC, protoboard y simulador animado. Gratis en el navegador." />
+  <link rel="canonical" href="https://hernan240254.github.io/primer-banco/" />
+  <meta property="og:title" content="Taller 9V — electrónica básica animada" />
+  <meta property="og:description" content="Aprende con dibujos que se mueven y prácticas en protoboard." />
+  <meta property="og:url" content="https://hernan240254.github.io/primer-banco/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_ES" />
+  <title>Taller 9V | Electrónica básica — pila de 9 V</title>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"LearningResource","name":"Taller 9V","inLanguage":"es","isAccessibleForFree":true,"url":"https://hernan240254.github.io/primer-banco/"}
+  </script>
+  <link rel="icon" href="icono.svg" type="image/svg+xml" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,650&family=Outfit:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="estilos.css?v=13" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("primer-banco-tema");
+        document.documentElement.setAttribute("data-theme", t === "light" ? "light" : "dark");
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+</head>
+<body>
+  <div class="telefono">
+    <header class="barra">
+      <a class="marca" href="#/mapa"><span class="piloto" aria-hidden="true"></span> Taller 9V</a>
+      <div class="acciones">
+        <button type="button" id="btn-tema" data-accion="tema" aria-pressed="false" aria-label="Pasar a Modo claro">Claro</button>
+        <button type="button" id="btn-sonido" data-accion="sonido" aria-pressed="false">Sonido</button>
+      </div>
+    </header>
+    <main id="vista"></main>
+    <nav class="nav" aria-label="Secciones">
+      <a href="#/mapa" data-nav="mapa">Temario</a>
+      <a href="#/banco" data-nav="banco">Simulador</a>
+      <a href="#/practicas" data-nav="practicas">Prácticas</a>
+      <a href="#/repaso" data-nav="repaso">Repaso</a>
+      <a href="#/uso" data-nav="uso">Uso</a>
+    </nav>
+    <section class="seo-pie" aria-label="Resumen para buscadores">
+      <h2>Taller de electrónica con pila de 9 V</h2>
+      <p>Web en español para practicar <strong>Ley de Ohm</strong>, <strong>resistencias a color</strong>, <strong>LED</strong>, <strong>redes serie y paralelo</strong>, <strong>RC</strong> y uso del <strong>multímetro</strong> en protoboard. Material de estudio; no sustituye el laboratorio presencial.</p>
+      <p><a href="#/mapa">Temario</a> · <a href="#/banco">Simulador</a> · <a href="#/uso">Compartir</a></p>
+    </section>
+  </div>
+  <script src="publico.js?v=1"></script>
+  <script src="motor.js?v=13"></script>
+  <script src="contenido.js?v=13"></script>
+  <script src="dibujo.js?v=13"></script>
+  <script src="app.js?v=13"></script>
+</body>
+</html>

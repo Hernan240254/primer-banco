@@ -1,0 +1,8 @@
+{
+  "appId": "com.primerbanco.app",
+  "appName": "Taller 9V",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

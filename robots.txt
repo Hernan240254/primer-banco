@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hernan240254.github.io/primer-banco/sitemap.xml
