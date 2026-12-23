@@ -1,14 +1,25 @@
-const CACHE = "taller-9v-v12";
+const CACHE = "taller-9v-v17";
 const ARCHIVOS = [
   "./",
   "./index.html",
-  "./estilos.css?v=12",
-  "./motor.js?v=12",
-  "./contenido.js?v=12",
-  "./dibujo.js?v=12",
-  "./app.js?v=12",
+  "./estilos.css?v=17",
+  "./publico.js?v=17",
+  "./motor.js?v=17",
+  "./contenido.js?v=17",
+  "./dibujo.js?v=17",
+  "./app.js?v=17",
   "./manifest.webmanifest",
   "./icono.svg",
+  "./img/portada.jpg",
+  "./img/estacion-01.jpg",
+  "./img/estacion-02.jpg",
+  "./img/estacion-03.jpg",
+  "./img/estacion-04.jpg",
+  "./img/estacion-05.jpg",
+  "./img/estacion-06.jpg",
+  "./img/estacion-07.jpg",
+  "./img/estacion-08.jpg",
+  "./img/estacion-09.jpg",
 ];
 
 self.addEventListener("install", (evento) => {

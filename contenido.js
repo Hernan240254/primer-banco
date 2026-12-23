@@ -7,8 +7,14 @@ globalThis.ContenidoBanco = {
     {
       id: "camino",
       titulo: "Circuito abierto y cerrado",
-      linea: "Sin circuito cerrado no hay corriente.",
-      cita: "Una pila cargada no basta: la lámpara solo enciende si el circuito está cerrado.",
+      linea: "El mismo principio del botón de tu teléfono o la luz del cuarto.",
+      cita: "Una pila cargada no basta: la corriente solo viaja cuando le das un camino cerrado para volver.",
+      gancho:
+        "En la vida real: cada vez que pulsas el botón de encendido de un control, una linterna o la luz de tu habitación, abres o cierras ese camino. Sin vuelta completa, no pasa nada.",
+      imagen: "img/estacion-01.jpg",
+      alt: "Interruptor metálico en corte que muestra el contacto interno y el flujo de corriente iluminado en cian",
+      pie: "Un interruptor por dentro: al cerrar el contacto, la corriente cruza de lado a lado y enciende el LED.",
+      video: null,
       llevatelo:
         "Con el interruptor abierto, la pila mantiene su tensión, pero no circula corriente. Al cerrarlo, la corriente recorre todo el circuito y la tensión cae en la lámpara.",
       practica: "proto",
@@ -16,17 +22,29 @@ globalThis.ContenidoBanco = {
     {
       id: "ohm",
       titulo: "Ley de Ohm",
-      linea: "La relación entre tensión, corriente y resistencia.",
+      linea: "Por qué un cargador de celular y una lámpara no dejan pasar la misma corriente.",
       cita: "Con la misma resistencia, más tensión significa más corriente.",
+      gancho:
+        "En la vida real: cuando el cable de un cargador o una resistencia se calienta, es porque la corriente, la tensión y la resistencia están peleando por el equilibrio. Esta ley te permite predecirlo antes de conectar nada.",
+      imagen: "img/estacion-02.jpg",
+      alt: "Cable de cobre trenzado con energía cian entrando en una resistencia cerámica iluminada por el calor",
+      pie: "Más corriente a través de una resistencia significa más calor: por eso importa calcular antes de armar.",
+      video: null,
       llevatelo:
-        "En la Ley de Ohm (I = V / R), si fijas dos variables, la tercera queda determinada. La analogía del agua ayuda a intuirlo, pero en el laboratorio siempre mandan las fórmulas.",
+        "En la Ley de Ohm (I = V / R), si fijas dos variables, la tercera queda determinada. La analogía del agua ayuda a intuirlo, pero en el banco de pruebas siempre mandan las fórmulas.",
       practica: "serie",
     },
     {
       id: "colores",
       titulo: "Código de colores",
-      linea: "Cómo leer el valor de una resistencia.",
+      linea: "Cómo leer en segundos una pieza tan pequeña que cabe en la yema del dedo.",
       cita: "Empieza por la banda más cercana a un extremo. La de tolerancia, casi siempre oro o plata, está más separada.",
+      gancho:
+        "En la vida real: una resistencia es demasiado diminuta para imprimirle números cómodos. Sus franjas de color son un idioma universal que entienden ingenieros y técnicos en todo el mundo.",
+      imagen: "img/estacion-03.jpg",
+      alt: "Resistencia de cuatro bandas (marrón, negro, rojo y oro) vista bajo una lupa",
+      pie: "Marrón, negro, rojo y oro: 1 kΩ con ±5 % de tolerancia, una de las piezas más usadas en el banco de pruebas.",
+      video: null,
       llevatelo:
         "Las dos primeras bandas son cifras, la tercera es el multiplicador y la cuarta, la tolerancia. Oro significa ±5 %. Para confirmar el valor, mide con el óhmetro y la resistencia fuera del circuito.",
       practica: "colores",
@@ -34,8 +52,14 @@ globalThis.ContenidoBanco = {
     {
       id: "redes",
       titulo: "Serie y paralelo",
-      linea: "Cómo se reparten tensión y corriente.",
+      linea: "Por qué si se quema un foco en tu casa, los demás siguen encendidos.",
       cita: "En serie, la corriente es la misma en todo el circuito. En paralelo, todas las ramas tienen la misma tensión.",
+      gancho:
+        "En la vida real: en unas luces en serie, si una falla se apaga todo. Tu casa y los faros de un auto se conectan en paralelo para que cada equipo reciba su propia tensión y siga funcionando solo.",
+      imagen: "img/estacion-04.jpg",
+      alt: "Dos protoboards lado a lado comparando un circuito en serie a la izquierda y uno en paralelo a la derecha",
+      pie: "Izquierda: en serie la corriente sigue un solo camino. Derecha: en paralelo se divide en dos ramas.",
+      video: null,
       llevatelo:
         "En serie, las resistencias se suman y la tensión de la pila se reparte entre ellas. En paralelo, las corrientes de las ramas se suman y la resistencia equivalente baja. Las caídas siempre deben sumar la tensión de la pila.",
       practica: "serie",
@@ -43,8 +67,14 @@ globalThis.ContenidoBanco = {
     {
       id: "led",
       titulo: "El LED y su resistencia",
-      linea: "Conduce en un solo sentido y necesita limitar su corriente.",
+      linea: "El «freno» invisible que salva las luces de un TV, un teclado gamer o un auto.",
       cita: "Sin resistencia, la pila entrega más corriente de la que el LED puede soportar.",
+      gancho:
+        "En la vida real: las pantallas LED, los faros diurnos de los autos y los indicadores de tu laptop llevan siempre un limitador de corriente. Sin ese freno, el brillo duraría menos de un segundo.",
+      imagen: "img/estacion-05.jpg",
+      alt: "LED transparente encendido junto a una resistencia de película metálica azul",
+      pie: "Dos inseparables en el banco de pruebas: el LED emite luz y la resistencia limita la corriente para protegerlo.",
+      video: null,
       llevatelo:
         "Calcula R = (Vfuente − Vled) / I y elige el valor comercial E12 inmediatamente superior. La pata larga del LED es el ánodo y va hacia el positivo.",
       practica: "luz",
@@ -52,8 +82,14 @@ globalThis.ContenidoBanco = {
     {
       id: "divisor",
       titulo: "El potenciómetro",
-      linea: "Divisor de tensión.",
+      linea: "La perilla de volumen de un parlante o el brillo de una pantalla.",
       cita: "Al mover el cursor eliges qué fracción de la tensión de entrada sale por el terminal central.",
+      gancho:
+        "En la vida real: girar una perilla de audio, regular un atenuador de luz o mover el joystick de un control funciona bajo esta misma idea: repartir la tensión según la posición del contacto.",
+      imagen: "img/estacion-06.jpg",
+      alt: "Potenciómetro abierto en corte mostrando el cursor de cobre deslizándose sobre la pista resistiva",
+      pie: "Por dentro, un brazo de cobre recorre una pista resistiva y toma la fracción exacta de tensión que necesitas.",
+      video: null,
       llevatelo:
         "En un divisor ideal, sin carga en la salida, Vout = Vin × fracción del cursor. Si conectas algo que consuma corriente, la tensión de salida baja.",
       practica: null,
@@ -61,8 +97,14 @@ globalThis.ContenidoBanco = {
     {
       id: "condensador",
       titulo: "El condensador (Circuito RC)",
-      linea: "Carga y descarga.",
+      linea: "Por qué la luz de un cargador tarda un segundo en apagarse al desenchufarlo.",
       cita: "τ = R · C es la constante de tiempo, no el final de la carga.",
+      gancho:
+        "En la vida real: los condensadores actúan como pequeños depósitos de energía que suavizan saltos, sostienen un flash de cámara o mantienen encendida una lucecita por un instante cuando cortas la corriente.",
+      imagen: "img/estacion-07.jpg",
+      alt: "Condensador electrolítico en corte descargando energía iluminada en cian hacia un LED ámbar",
+      pie: "Al soltar la alimentación, la energía guardada en el condensador se descarga despacio a través del LED.",
+      video: null,
       llevatelo:
         "Pasado un τ, el condensador alcanza cerca del 63 % de la tensión de la fuente; en unos 5τ se considera cargado. El electrolítico tiene polaridad: la raya marca el negativo.",
       practica: "rc",
@@ -70,8 +112,14 @@ globalThis.ContenidoBanco = {
     {
       id: "llave",
       titulo: "El transistor como interruptor",
-      linea: "Corte y saturación.",
+      linea: "Cómo una señal diminuta logra encender motores y luces mucho más grandes.",
       cita: "Aquí el transistor no amplifica: solo enciende y apaga el LED.",
+      gancho:
+        "En la vida real: un procesador moderno guarda miles de millones de transistores en una oblea de silicio del tamaño de una moneda. Cada uno decide en nanosegundos si deja pasar la corriente o la corta.",
+      imagen: "img/estacion-08.jpg",
+      alt: "Transistor en encapsulado TO-92 sobre una oblea de silicio con circuitos integrados",
+      pie: "Una pequeña señal en la pata central abre el paso para una corriente mayor: la base de toda la electrónica digital.",
+      video: null,
       llevatelo:
         "Para asegurar la saturación se da más corriente de base de la mínima; este curso usa una beta forzada de 10. Vbe y Vce son valores supuestos de diseño. El pinout, siempre del datasheet.",
       practica: "llave",
@@ -79,10 +127,16 @@ globalThis.ContenidoBanco = {
     {
       id: "medir",
       titulo: "Medir sin dañar el multímetro",
-      linea: "Dónde va cada instrumento.",
+      linea: "El truco que todo técnico aprende el primer día en el banco de pruebas.",
       cita: "El voltímetro va en paralelo, el amperímetro en serie y el óhmetro, con el circuito sin alimentación.",
+      gancho:
+        "En la vida real: cuando un equipo falla, no se adivina: se mide. Saber dónde apoyar cada punta te ahorra fusibles quemados y te muestra en segundos qué está pasando dentro de tu circuito.",
+      imagen: "img/estacion-09.jpg",
+      alt: "Corte en radiografía de un protoboard mostrando sus láminas internas de cobre junto a las puntas roja y negra del multímetro",
+      pie: "Ver las láminas de cobre por dentro te ayuda a entender exactamente dónde apoyar las puntas al medir.",
+      video: null,
       llevatelo:
-        "Por dentro, el amperímetro tiene muy poca resistencia. Conectado en paralelo es casi un cortocircuito y funde su fusible. Es el error más común en el laboratorio.",
+        "Por dentro, el amperímetro tiene muy poca resistencia. Conectado en paralelo es casi un cortocircuito y funde su fusible. Es el error más común en el banco de pruebas.",
       practica: "colores",
     },
   ],

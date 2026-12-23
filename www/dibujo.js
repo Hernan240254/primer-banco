@@ -122,9 +122,9 @@ globalThis.DibujoBanco = (function () {
         <line class="cable" x1="${baseX}" y1="${cy - 6}" x2="${cx}" y2="${cy - r}"/>
         <line class="cable" x1="${baseX}" y1="${cy + 6}" x2="${cx}" y2="${cy + r - 9}"/>
         <polygon class="flecha-e" points="${cx},${cy + r} ${cx - 6},${cy + r - 10} ${cx + 6},${cy + r - 10}"/>
-        <text class="etiqueta" x="${cx + 6}" y="${cy - r + 2}">C</text>
-        <text class="etiqueta" x="${cx - r - 16}" y="${cy + 4}">B</text>
-        <text class="etiqueta" x="${cx + 6}" y="${cy + r + 4}">E</text>
+        <text class="etiqueta" x="${cx + 12}" y="${cy - r - 2}">C</text>
+        <text class="etiqueta" x="${cx - r - 12}" y="${cy - 8}">B</text>
+        <text class="etiqueta" x="${cx + 12}" y="${cy + r + 10}">E</text>
       </g>`,
     };
   }
@@ -144,262 +144,673 @@ globalThis.DibujoBanco = (function () {
     return `M 104 ${y - h} H 148 C 164 ${y - h} 164 ${y - a} 182 ${y - a} H 206 C 224 ${y - a} 224 ${y - h} 240 ${y - h} H 328 V ${y + h} H 240 C 224 ${y + h} 224 ${y + a} 206 ${y + a} H 182 C 164 ${y + a} 164 ${y + h} 148 ${y + h} H 104 Z`;
   }
 
+  function visorWrap(badgeId, badgeTxt, bodyHtml, visorId) {
+    const idAttr = visorId ? ` id="${visorId}"` : "";
+    const bId = badgeId ? ` id="${badgeId}"` : "";
+    return `<div class="visor-circuito"${idAttr}>
+      <div class="visor-cab">
+        <span class="visor-titulo">Banco de pruebas</span>
+        <span class="visor-estado"${bId}>${badgeTxt}</span>
+      </div>
+      ${bodyHtml}
+    </div>`;
+  }
+
+  function capsula(cx, cy, w, textId, txt, extraCls) {
+    const idAttr = textId ? ` id="${textId}"` : "";
+    const cls = extraCls ? `capsula-etiq ${extraCls}` : "capsula-etiq";
+    return `<g class="${cls}">
+      <rect x="${cx - w / 2}" y="${cy - 12}" width="${w}" height="24" rx="12"/>
+      <text${idAttr} x="${cx}" y="${cy + 4}" text-anchor="middle">${txt || ""}</text>
+    </g>`;
+  }
+
   function camino() {
-    const rama = pilaRama(36, 36, 172);
-    const via = `M ${rama.x} ${rama.yMas} V ${rama.yTop} H 320 V ${rama.yBot} H ${rama.x} V ${rama.yMenos}`;
-    return `<svg id="lazo" viewBox="0 0 360 200" class="dibujo" role="img" aria-label="Circuito con pila, lámpara e interruptor">
-      <path class="cable" d="M ${rama.x} ${rama.yMas} V ${rama.yTop} H 176"/>
-      <path class="cable" d="M 224 ${rama.yTop} H 320 V ${rama.yBot} H 224"/>
-      <path class="cable" d="M 140 ${rama.yBot} H ${rama.x} V ${rama.yMenos}"/>
-      ${rama.svg}
-      ${lampara(200, rama.yTop)}
-      <g id="interruptor">
-        <circle class="nodo" cx="140" cy="${rama.yBot}" r="4"/>
-        <circle class="nodo" cx="224" cy="${rama.yBot}" r="4"/>
-        <path id="palanca" class="palanca" d=""/>
-        <g id="tecla" transform="translate(182,140)">
-          <line class="palanca" x1="-16" y1="0" x2="16" y2="0"/>
-          <line class="palanca" x1="0" y1="0" x2="0" y2="12"/>
+    const x = 52;
+    const yTop = 58;
+    const yBot = 176;
+    const yMas = 108;
+    const yMenos = 126;
+    const xLamp = 190;
+    const xSwA = 146;
+    const xSwB = 222;
+    const via = `M ${x} ${yMas} V ${yTop} H 308 V ${yBot} H ${x} V ${yMenos}`;
+    const svg = `<svg id="lazo" viewBox="0 0 360 228" class="dibujo dibujo-visor" role="img" aria-label="Circuito con pila, lámpara e interruptor">
+        <defs>
+          <radialGradient id="halo-ambar" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#fde68a" stop-opacity="0.95"/>
+            <stop offset="40%" stop-color="#f59e0b" stop-opacity="0.55"/>
+            <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+          </radialGradient>
+          <filter id="glow-cian" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="2.6" result="blur"/>
+            <feMerge>
+              <feMergeNode in="blur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+        </defs>
+        <path class="cable-halo" d="M ${x} ${yMas} V ${yTop} H ${xLamp - 20}"/>
+        <path class="cable-halo" d="M ${xLamp + 20} ${yTop} H 308 V ${yBot} H ${xSwB}"/>
+        <path class="cable-halo" d="M ${xSwA} ${yBot} H ${x} V ${yMenos}"/>
+
+        <path class="cable-camino" d="M ${x} ${yMas} V ${yTop} H ${xLamp - 20}"/>
+        <path class="cable-camino" d="M ${xLamp + 20} ${yTop} H 308 V ${yBot} H ${xSwB}"/>
+        <path class="cable-camino" d="M ${xSwA} ${yBot} H ${x} V ${yMenos}"/>
+
+        <path class="flujo-linea" d="M ${x} ${yMas} V ${yTop} H ${xLamp - 20}"/>
+        <path class="flujo-linea" d="M ${xLamp + 20} ${yTop} H 308 V ${yBot} H ${xSwB}"/>
+        <path class="flujo-linea" d="M ${xSwA} ${yBot} H ${x} V ${yMenos}"/>
+
+        <g class="simbolo-pila simbolo-pila-visor">
+          <line class="placa-mas-v" x1="${x - 20}" y1="${yMas}" x2="${x + 20}" y2="${yMas}"/>
+          <line class="placa-menos-v" x1="${x - 10}" y1="${yMenos}" x2="${x + 10}" y2="${yMenos}"/>
+          <text class="polaridad-v" x="${x - 32}" y="${yMas + 5}">+</text>
+          <text class="polaridad-v" x="${x - 32}" y="${yMenos + 5}">−</text>
         </g>
-      </g>
-      <text id="etiq-vpila" class="v-sobre" x="58" y="${rama.yMas - 8}"></text>
-      <text id="etiq-vlamp" class="v-sobre" x="228" y="22"></text>
-      <text id="etiq-vsw" class="v-sobre" x="148" y="146"></text>
-      ${portadores(via, 5)}
-    </svg>`;
+
+        <g class="lampara-visor" transform="translate(${xLamp},${yTop})">
+          <circle class="halo-v" r="34" fill="url(#halo-ambar)"/>
+          <circle class="vidrio-v" r="17"/>
+          <path class="filamento-v" d="M-7 8 L-7 1 C-9 -9, -3 -9, -2 1 L-2 8 M2 8 L2 1 C3 -9, 9 -9, 7 1 L7 8"/>
+          <rect class="casquillo-v" x="-8" y="13" width="16" height="6" rx="2"/>
+        </g>
+
+        <g id="interruptor" class="interruptor-visor">
+          <g id="palanca-brazo" class="palanca-brazo" transform="translate(${xSwA},${yBot}) rotate(-28)">
+            <line class="palanca-v" x1="0" y1="0" x2="${xSwB - xSwA}" y2="0"/>
+            <circle class="palanca-punta" cx="${xSwB - xSwA}" cy="0" r="3.2"/>
+          </g>
+          <circle class="contacto-v" cx="${xSwA}" cy="${yBot}" r="5"/>
+          <circle class="contacto-v" cx="${xSwB}" cy="${yBot}" r="5"/>
+        </g>
+
+        ${portadores(via, 6)}
+
+        ${capsula(124, 117, 84, "etiq-vpila", "Pila 9 V")}
+        ${capsula(xLamp, 22, 108, "etiq-vlamp", "Lámpara 0 V")}
+        ${capsula((xSwA + xSwB) / 2, 206, 116, "etiq-vsw", "Interruptor 9 V")}
+      </svg>`;
+    return visorWrap("estado-camino", "Abierto", svg, "visor-camino");
   }
 
   function ohmAgua() {
-    return `<svg id="tanque" viewBox="0 0 360 210" class="dibujo" role="img" aria-label="Tanque, válvula y caudal">
+    const nivelY = (v) => (AGUA.yBase - (v / 12) * AGUA.altoMax).toFixed(1);
+    const marcas = [0, 3, 6, 9, 12]
+      .map((v) => {
+        const y = nivelY(v);
+        const esMayor = v === 0 || v === 6 || v === 12;
+        const xFin = esMayor ? 36 : 31;
+        return `<line class="tanque-marca${esMayor ? " mayor" : ""}" x1="23" y1="${y}" x2="${xFin}" y2="${y}"/>${
+          esMayor ? `<text class="tanque-marca-txt" x="17" y="${(Number(y) + 3).toFixed(1)}" text-anchor="end">${v}V</text>` : ""
+        }`;
+      })
+      .join("");
+    const svg = `<svg id="tanque" viewBox="0 0 360 212" class="dibujo dibujo-visor" role="img" aria-label="Tanque, válvula y caudal">
       <defs>
         <clipPath id="recorte-vaso"><rect x="${AGUA.x}" y="24" width="${AGUA.ancho}" height="132" rx="8"/></clipPath>
+        <linearGradient id="grad-agua" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.92"/>
+          <stop offset="55%" stop-color="#0284c7" stop-opacity="0.88"/>
+          <stop offset="100%" stop-color="#0369a1" stop-opacity="0.96"/>
+        </linearGradient>
+        <linearGradient id="grad-vidrio" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#94a3b8" stop-opacity="0.16"/>
+          <stop offset="22%" stop-color="#e0f2fe" stop-opacity="0.12"/>
+          <stop offset="50%" stop-color="#0f172a" stop-opacity="0.0"/>
+          <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.08"/>
+        </linearGradient>
       </defs>
-      <text class="etiqueta" x="20" y="16">nivel · V</text>
-      <rect class="vaso" x="20" y="20" width="84" height="144" rx="12"/>
-      <g clip-path="url(#recorte-vaso)"><rect id="agua" class="agua" x="${AGUA.x}" y="${AGUA.yBase}" width="${AGUA.ancho}" height="0"/></g>
-      <rect class="vaso-borde" x="20" y="20" width="84" height="144" rx="12"/>
+      <rect class="vaso" x="23" y="20" width="82" height="144" rx="12"/>
+      <g clip-path="url(#recorte-vaso)">
+        <rect id="agua" class="agua" x="${AGUA.x}" y="${AGUA.yBase}" width="${AGUA.ancho}" height="0" fill="url(#grad-agua)"/>
+        <rect class="agua-brillo" x="${AGUA.x}" y="24" width="14" height="132"/>
+      </g>
+      <rect class="vaso-vidrio" x="23" y="20" width="82" height="144" rx="12" fill="url(#grad-vidrio)"/>
+      <rect class="vaso-borde" x="23" y="20" width="82" height="144" rx="12"/>
+      ${marcas}
       <path id="valvula" class="valvula" d="${formaValvula(8)}"/>
       <path class="valvula-borde" d="${formaValvula(8)}" id="valvula-borde"/>
-      <text class="etiqueta" x="168" y="118">válvula · R</text>
+      <g class="valvula-mecanica" aria-hidden="true">
+        <rect class="brida" x="142" y="128" width="8" height="44" rx="2"/>
+        <rect class="brida" x="238" y="128" width="8" height="44" rx="2"/>
+        <line class="vastago" x1="194" y1="114" x2="194" y2="140"/>
+        <rect class="bonete" x="184" y="130" width="20" height="8" rx="2"/>
+        <rect class="volante" x="174" y="109" width="40" height="6" rx="3"/>
+        <circle class="volante-eje" cx="194" cy="112" r="3.5"/>
+      </g>
       <path id="chorro" class="chorro" d="M328 150 H352"/>
-      <text class="etiqueta" x="250" y="188">caudal · I</text>
-      ${portadores("M 110 150 H 340", 5)}
+      ${portadores("M 110 150 H 346", 5)}
+      ${capsula(64, 188, 86, "", "Nivel · V")}
+      ${capsula(194, 88, 96, "", "Válvula · R")}
+      ${capsula(290, 188, 96, "", "Caudal · I")}
     </svg>`;
+    return visorWrap("", "Analogía del agua", svg);
   }
 
   function ohmEsquema() {
-    const rama = pilaRama(36, 36, 150);
-    const r = zig(96, 36);
-    const via = `M ${rama.x} ${rama.yMas} V ${rama.yTop} H 300 V ${rama.yBot} H ${rama.x} V ${rama.yMenos}`;
-    return `<svg id="esquema-ohm" viewBox="0 0 360 176" class="dibujo" role="img" aria-label="Esquema de la ley de Ohm">
-      <path class="cable" d="M ${rama.x} ${rama.yMas} V ${rama.yTop} H 96"/>
+    const x = 52;
+    const yTop = 62;
+    const yBot = 166;
+    const yMas = 105;
+    const yMenos = 123;
+    const r = zig(156, yTop);
+    const via = `M ${x} ${yMas} V ${yTop} H 308 V ${yBot} H ${x} V ${yMenos}`;
+    const svg = `<svg id="esquema-ohm" viewBox="0 0 360 202" class="dibujo dibujo-visor" role="img" aria-label="Esquema de la ley de Ohm">
+      <defs>
+        <filter id="glow-ohm" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="2.5" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <path class="cable-halo" d="M ${x} ${yMas} V ${yTop} H ${r.x}"/>
+      <path class="cable-halo" d="M ${r.fin} ${yTop} H 308 V ${yBot} H ${x} V ${yMenos}"/>
+
+      <path class="cable-camino" d="M ${x} ${yMas} V ${yTop} H ${r.x}"/>
       ${r.svg}
-      <path class="cable" d="M ${r.fin} ${rama.yTop} H 300 V ${rama.yBot} H ${rama.x} V ${rama.yMenos}"/>
-      ${rama.svg}
-      <text id="esq-v" class="v-sobre" x="56" y="${rama.yMas - 6}"></text>
-      <text id="esq-r" class="v-sobre" x="96" y="68"></text>
-      <text id="esq-i" class="v-sobre" x="248" y="96"></text>
-      ${portadores(via, 4)}
+      <path class="cable-camino" d="M ${r.fin} ${yTop} H 308 V ${yBot} H ${x} V ${yMenos}"/>
+
+      <path class="flujo-linea" d="M ${x} ${yMas} V ${yTop} H ${r.x}"/>
+      <path class="flujo-linea" d="M ${r.fin} ${yTop} H 308 V ${yBot} H ${x} V ${yMenos}"/>
+
+      <g class="simbolo-pila simbolo-pila-visor">
+        <line class="placa-mas-v" x1="${x - 20}" y1="${yMas}" x2="${x + 20}" y2="${yMas}"/>
+        <line class="placa-menos-v" x1="${x - 10}" y1="${yMenos}" x2="${x + 10}" y2="${yMenos}"/>
+        <text class="polaridad-v" x="${x - 32}" y="${yMas + 5}">+</text>
+        <text class="polaridad-v" x="${x - 32}" y="${yMenos + 5}">−</text>
+      </g>
+
+      ${portadores(via, 5)}
+
+      ${capsula(120, 114, 78, "esq-v", "9 V")}
+      ${capsula((r.x + r.fin) / 2, 24, 90, "esq-r", "1 kΩ")}
+      ${capsula(252, 114, 86, "esq-i", "9 mA")}
     </svg>`;
+    return visorWrap("", "Esquema eléctrico", svg);
   }
 
   function redesSerie() {
-    /* Est.4 serie: esquina y=28, placa +=70, placa −=88, esquina y=132 */
-    const x = 28;
-    const yTop = 28;
-    const yBot = 132;
-    const yMas = 70;
-    const bat = pila(x, yMas);
-    const r1 = zig(78, yTop);
-    const r2 = zig(r1.fin + 22, yTop);
-    const via = `M ${x} ${yMas} V ${yTop} H 332 V ${yBot} H ${x} V ${bat.yMenos}`;
-    return `<svg id="svg-serie" viewBox="0 0 360 154" class="dibujo" role="img" aria-label="Dos resistencias en serie con la pila">
-      <path class="cable" d="M ${x} ${yMas} V ${yTop} H 78"/>
+    const x = 48;
+    const yTop = 82;
+    const yBot = 178;
+    const yMas = 121;
+    const yMenos = 139;
+    const r1 = zig(92, yTop);
+    const r2 = zig(212, yTop);
+    const via = `M ${x} ${yMas} V ${yTop} H 312 V ${yBot} H ${x} V ${yMenos}`;
+    const svg = `<svg id="svg-serie" viewBox="0 0 360 212" class="dibujo dibujo-visor" role="img" aria-label="Dos resistencias en serie con la pila">
+      <defs>
+        <filter id="glow-ser" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="2.5" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <path class="cable-halo" d="M ${x} ${yMas} V ${yTop} H ${r1.x}"/>
+      <path class="cable-halo" d="M ${r1.fin} ${yTop} H ${r2.x}"/>
+      <path class="cable-halo" d="M ${r2.fin} ${yTop} H 312 V ${yBot} H ${x} V ${yMenos}"/>
+
+      <path class="cable-camino" d="M ${x} ${yMas} V ${yTop} H ${r1.x}"/>
       ${r1.svg}
-      <path class="cable" d="M ${r1.fin} ${yTop} H ${r2.x}"/>
+      <path class="cable-camino" d="M ${r1.fin} ${yTop} H ${r2.x}"/>
       ${r2.svg}
-      <path class="cable" d="M ${r2.fin} ${yTop} H 332 V ${yBot} H ${x} V ${bat.yMenos}"/>
-      ${bat.svg}
-      <text class="etiqueta" x="86" y="58">R1</text>
-      <text class="etiqueta" x="${r2.x + 8}" y="58">R2</text>
-      <text id="ser-v1" class="v-sobre" x="74" y="6"></text>
-      <text id="ser-i1" class="v-sobre" x="74" y="74"></text>
-      <text id="ser-v2" class="v-sobre" x="${r2.x}" y="6"></text>
-      <text id="ser-i2" class="v-sobre" x="${r2.x}" y="74"></text>
-      ${portadores(via, 4)}
+      <path class="cable-camino" d="M ${r2.fin} ${yTop} H 312 V ${yBot} H ${x} V ${yMenos}"/>
+
+      <path class="flujo-linea" d="M ${x} ${yMas} V ${yTop} H ${r1.x}"/>
+      <path class="flujo-linea" d="M ${r1.fin} ${yTop} H ${r2.x}"/>
+      <path class="flujo-linea" d="M ${r2.fin} ${yTop} H 312 V ${yBot} H ${x} V ${yMenos}"/>
+
+      <g class="simbolo-pila simbolo-pila-visor">
+        <line class="placa-mas-v" x1="${x - 20}" y1="${yMas}" x2="${x + 20}" y2="${yMas}"/>
+        <line class="placa-menos-v" x1="${x - 10}" y1="${yMenos}" x2="${x + 10}" y2="${yMenos}"/>
+        <text class="polaridad-v" x="${x - 32}" y="${yMas + 5}">+</text>
+        <text class="polaridad-v" x="${x - 32}" y="${yMenos + 5}">−</text>
+      </g>
+
+      ${portadores(via, 5)}
+
+      ${capsula((r1.x + r1.fin) / 2, 24, 78, "ser-v1", "")}
+      ${capsula((r2.x + r2.fin) / 2, 24, 78, "ser-v2", "")}
+      ${capsula((r1.x + r1.fin) / 2, 52, 42, "", "R1")}
+      ${capsula((r2.x + r2.fin) / 2, 52, 42, "", "R2")}
+      ${capsula((r1.x + r1.fin) / 2, 130, 82, "ser-i1", "")}
+      ${capsula((r2.x + r2.fin) / 2, 130, 82, "ser-i2", "")}
     </svg>`;
+    return visorWrap("", "Serie · 1 camino", svg);
   }
 
   function redesParalelo() {
-    /* Est.4 paralelo: esquina y=28, placa +=74, placa −=92, esquina y=140 */
-    const x = 28;
-    const yTop = 28;
-    const yBot = 140;
-    const yMas = 74;
-    const bat = pila(x, yMas);
-    const r1 = zig(118, 36);
-    const r2 = zig(118, 104);
-    /* Dos vías de la misma longitud: misma velocidad visual si i1 = i2. */
-    const viaR1 = `M 108 36 H 300`;
-    const viaR2 = `M 108 104 H 300`;
-    const viaRetorno = `M 300 ${yBot} H ${x} V ${bat.yMenos}`;
-    return `<svg id="svg-par" viewBox="0 0 360 164" class="dibujo" role="img" aria-label="Dos resistencias en paralelo con la pila">
-      <path class="cable" d="M ${x} ${yMas} V ${yTop} H 108 V 36 H 118"/>
+    const x = 38;
+    const yTop = 76;
+    const yMid = 176;
+    const yBot = 228;
+    const yMas = 122;
+    const yMenos = 140;
+    const xSplit = 124;
+    const xJoin = 312;
+    const r1 = zig(150, yTop);
+    const r2 = zig(150, yMid);
+    const viaR1 = `M ${xSplit} ${yTop} H ${xJoin}`;
+    const viaR2 = `M ${xSplit} ${yMid} H ${xJoin}`;
+    const viaRetorno = `M ${xJoin} ${yBot} H ${x} V ${yMenos}`;
+    const svg = `<svg id="svg-par" viewBox="0 0 360 256" class="dibujo dibujo-visor" role="img" aria-label="Dos resistencias en paralelo con la pila">
+      <defs>
+        <filter id="glow-par" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="2.5" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <path class="cable-halo" d="M ${x} ${yMas} V ${yTop} H ${r1.x}"/>
+      <path class="cable-halo" d="M ${r1.fin} ${yTop} H ${xJoin}"/>
+      <path class="cable-halo" d="M ${xSplit} ${yTop} V ${yMid} H ${r2.x}"/>
+      <path class="cable-halo" d="M ${r2.fin} ${yMid} H ${xJoin}"/>
+      <path class="cable-halo" d="M ${xJoin} ${yTop} V ${yBot} H ${x} V ${yMenos}"/>
+
+      <path class="cable-camino" d="M ${x} ${yMas} V ${yTop} H ${r1.x}"/>
       ${r1.svg}
-      <path class="cable" d="M ${r1.fin} 36 H 300"/>
-      <path class="cable" d="M 108 36 V 104 H 118"/>
+      <path class="cable-camino" d="M ${r1.fin} ${yTop} H ${xJoin}"/>
+      <path class="cable-camino" d="M ${xSplit} ${yTop} V ${yMid} H ${r2.x}"/>
       ${r2.svg}
-      <path class="cable" d="M ${r2.fin} 104 H 300"/>
-      <path class="cable" d="M 300 36 V ${yBot} H ${x} V ${bat.yMenos}"/>
-      ${bat.svg}
-      <text class="etiqueta" x="124" y="18">R1</text>
-      <text class="etiqueta" x="124" y="122">R2</text>
-      <text id="par-v" class="v-sobre" x="52" y="${yMas - 4}"></text>
-      <text id="par-i1" class="v-sobre" x="176" y="22"></text>
-      <text id="par-i2" class="v-sobre" x="176" y="128"></text>
+      <path class="cable-camino" d="M ${r2.fin} ${yMid} H ${xJoin}"/>
+      <path class="cable-camino" d="M ${xJoin} ${yTop} V ${yBot} H ${x} V ${yMenos}"/>
+
+      <circle class="contacto-v" cx="${xSplit}" cy="${yTop}" r="4.2"/>
+      <circle class="contacto-v" cx="${xJoin}" cy="${yTop}" r="4.2"/>
+      <circle class="contacto-v" cx="${xSplit}" cy="${yMid}" r="4.2"/>
+      <circle class="contacto-v" cx="${xJoin}" cy="${yMid}" r="4.2"/>
+
+      <path class="flujo-linea" d="M ${x} ${yMas} V ${yTop} H ${r1.x}"/>
+      <path class="flujo-linea" d="M ${r1.fin} ${yTop} H ${xJoin}"/>
+      <path class="flujo-linea" d="M ${xSplit} ${yTop} V ${yMid} H ${r2.x}"/>
+      <path class="flujo-linea" d="M ${r2.fin} ${yMid} H ${xJoin}"/>
+      <path class="flujo-linea" d="M ${xJoin} ${yTop} V ${yBot} H ${x} V ${yMenos}"/>
+
+      <g class="simbolo-pila simbolo-pila-visor">
+        <line class="placa-mas-v" x1="${x - 20}" y1="${yMas}" x2="${x + 20}" y2="${yMas}"/>
+        <line class="placa-menos-v" x1="${x - 10}" y1="${yMenos}" x2="${x + 10}" y2="${yMenos}"/>
+        <text class="polaridad-v" x="${x - 32}" y="${yMas + 5}">+</text>
+        <text class="polaridad-v" x="${x - 32}" y="${yMenos + 5}">−</text>
+      </g>
+
       ${portadores(viaR1, 3, "par-flujo-1")}
       ${portadores(viaR2, 3, "par-flujo-2")}
-      ${portadores(viaRetorno, 2, "par-flujo-ret")}
+      ${portadores(viaRetorno, 3, "par-flujo-ret")}
+
+      ${capsula(92, 131, 50, "par-v", "9 V")}
+      ${capsula(174, 28, 46, "", "R1")}
+      ${capsula(254, 28, 86, "par-i1", "")}
+      ${capsula(174, 126, 46, "", "R2")}
+      ${capsula(254, 126, 86, "par-i2", "")}
     </svg>`;
+    return visorWrap("", "Paralelo · 2 ramas", svg);
   }
 
   function ledCircuito() {
-    const rama = pilaRama(32, 32, 140);
-    const r = zig(88, rama.yTop);
-    const diodo = led(r.fin + 20, rama.yTop);
-    const via = `M ${rama.x} ${rama.yMas} V ${rama.yTop} H 320 V ${rama.yBot} H ${rama.x} V ${rama.yMenos}`;
-    return `<svg id="led-dibujo" viewBox="0 0 360 164" class="dibujo" role="img" aria-label="Pila, resistencia y LED en serie">
-      <path class="cable" d="M ${rama.x} ${rama.yMas} V ${rama.yTop} H 88"/>
-      <g id="zig-led">${r.svg}<text class="etiqueta" x="96" y="60">R</text></g>
-      <path id="puente-led" class="cable" d="M 88 ${rama.yTop} H ${r.fin}" hidden/>
-      <path class="cable" d="M ${r.fin} ${rama.yTop} H ${r.fin + 20}"/>
+    const x = 50;
+    const yTop = 76;
+    const yBot = 166;
+    const yMas = 112;
+    const yMenos = 130;
+    const r = zig(98, yTop);
+    const diodo = led(206, yTop);
+    const via = `M ${x} ${yMas} V ${yTop} H 310 V ${yBot} H ${x} V ${yMenos}`;
+    const svg = `<svg id="led-dibujo" viewBox="0 0 360 206" class="dibujo dibujo-visor" role="img" aria-label="Pila, resistencia y LED en serie">
+      <defs>
+        <filter id="glow-led" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="2.5" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <path class="cable-halo" d="M ${x} ${yMas} V ${yTop} H 98"/>
+      <path class="cable-halo" d="M ${r.fin} ${yTop} H 206"/>
+      <path class="cable-halo" d="M ${diodo.catodo} ${yTop} H 310 V ${yBot} H ${x} V ${yMenos}"/>
+
+      <path class="cable-camino" d="M ${x} ${yMas} V ${yTop} H 98"/>
+      <g id="zig-led">${r.svg}</g>
+      <path id="puente-led" class="cable-camino" d="M 98 ${yTop} H ${r.fin}" hidden/>
+      <path class="cable-camino" d="M ${r.fin} ${yTop} H 206"/>
       ${diodo.svg}
-      <text class="etiqueta" x="${r.fin + 18}" y="60">LED</text>
-      <path class="cable" d="M ${diodo.catodo} ${rama.yTop} H 320 V ${rama.yBot} H ${rama.x} V ${rama.yMenos}"/>
-      ${rama.svg}
-      ${portadores(via, 4)}
+      <path class="cable-camino" d="M ${diodo.catodo} ${yTop} H 310 V ${yBot} H ${x} V ${yMenos}"/>
+
+      <path class="flujo-linea" d="M ${x} ${yMas} V ${yTop} H 98"/>
+      <path class="flujo-linea" d="M ${r.fin} ${yTop} H 206"/>
+      <path class="flujo-linea" d="M ${diodo.catodo} ${yTop} H 310 V ${yBot} H ${x} V ${yMenos}"/>
+
+      <g class="simbolo-pila simbolo-pila-visor">
+        <line class="placa-mas-v" x1="${x - 20}" y1="${yMas}" x2="${x + 20}" y2="${yMas}"/>
+        <line class="placa-menos-v" x1="${x - 10}" y1="${yMenos}" x2="${x + 10}" y2="${yMenos}"/>
+        <text class="polaridad-v" x="${x - 32}" y="${yMas + 5}">+</text>
+        <text class="polaridad-v" x="${x - 32}" y="${yMenos + 5}">−</text>
+      </g>
+
+      ${portadores(via, 5)}
+
+      ${capsula((r.x + r.fin) / 2, 114, 42, "", "R")}
+      ${capsula(216, 114, 58, "", "LED")}
     </svg>`;
+    return visorWrap("estado-led", "Protegido", svg, "visor-led");
   }
 
   function divisor() {
-    const rama = pilaRama(32, 52, 128);
-    const cuerpo = zigLargo(88, rama.yTop, 9);
-    return `<svg id="pot-svg" viewBox="0 0 360 156" class="dibujo" role="img" aria-label="Potenciómetro como divisor">
-      <path class="cable" d="M ${rama.x} ${rama.yMas} V ${rama.yTop} H 88"/>
+    const x = 46;
+    const yTop = 76;
+    const yBot = 166;
+    const yMas = 112;
+    const yMenos = 130;
+    const cuerpo = zigLargo(98, yTop, 9);
+    const svg = `<svg id="pot-svg" viewBox="0 0 360 198" class="dibujo dibujo-visor vivo" role="img" aria-label="Potenciómetro como divisor de tensión">
+      <path class="cable-halo" d="M ${x} ${yMas} V ${yTop} H ${cuerpo.x}"/>
+      <path class="cable-halo" d="M ${cuerpo.fin} ${yTop} H 312 V ${yBot} H ${x} V ${yMenos}"/>
+      <path class="cable-halo" d="M 100 44 H 268"/>
+
+      <path class="cable-camino" d="M ${x} ${yMas} V ${yTop} H ${cuerpo.x}"/>
       ${cuerpo.svg}
-      <path class="cable" d="M ${cuerpo.fin} ${rama.yTop} H 320 V ${rama.yBot} H ${rama.x} V ${rama.yMenos}"/>
-      ${rama.svg}
-      <text class="etiqueta" x="88" y="28">entrada</text>
-      <text class="etiqueta" x="${cuerpo.fin - 78}" y="78">referencia</text>
-      <path id="cursor" class="palanca" d="M 142 30 L 154 44"/>
-      <polygon id="cursor-punta" class="flecha-e" points="160,52 150,40 156,36"/>
-      <text id="etiq-vout" class="v-sobre" x="168" y="28"></text>
-      <text id="etiq-salida" class="etiqueta" x="168" y="44">salida</text>
+      <path class="cable-camino" d="M ${cuerpo.fin} ${yTop} H 312 V ${yBot} H ${x} V ${yMenos}"/>
+
+      <path class="riel-salida" d="M 100 44 H 268"/>
+      <line class="guia-nodo" x1="98" y1="36" x2="98" y2="72"/>
+      <line class="guia-nodo" x1="242" y1="80" x2="242" y2="112"/>
+
+      <g class="simbolo-pila simbolo-pila-visor">
+        <line class="placa-mas-v" x1="${x - 20}" y1="${yMas}" x2="${x + 20}" y2="${yMas}"/>
+        <line class="placa-menos-v" x1="${x - 10}" y1="${yMenos}" x2="${x + 10}" y2="${yMenos}"/>
+        <text class="polaridad-v" x="${x - 32}" y="${yMas + 5}">+</text>
+        <text class="polaridad-v" x="${x - 32}" y="${yMenos + 5}">−</text>
+      </g>
+
+      <circle class="contacto-v" cx="98" cy="${yTop}" r="4.2"/>
+      <circle class="contacto-v" cx="242" cy="${yTop}" r="4.2"/>
+      <circle class="borne-salida-halo" cx="268" cy="44" r="7.5"/>
+      <circle class="borne-salida" cx="268" cy="44" r="4.2"/>
+
+      <path id="cursor" class="palanca-v" d="M 160 44 L 168 62"/>
+      <polygon id="cursor-punta" class="flecha-cursor-v" points="170,68 161,58 171,54"/>
+
+      ${capsula(98, 22, 72, "", "Entrada")}
+      ${capsula(282, 20, 114, "etiq-vout", "Salida · 4,5 V")}
+      ${capsula(242, 126, 90, "", "Referencia")}
     </svg>`;
+    return visorWrap("estado-div", "Divisor ideal", svg, "visor-div");
   }
 
   function rcMini() {
-    const rama = pilaRama(28, 28, 96);
-    const r = zig(64, rama.yTop);
-    const via = `M ${rama.x} ${rama.yMas} V ${rama.yTop} H 196 V ${rama.yBot} H ${rama.x} V ${rama.yMenos}`;
-    return `<svg id="rc-esquema" viewBox="0 -8 220 126" class="dibujo" role="img" aria-label="Resistencia y condensador electrolítico en serie">
-      <path class="cable" d="M ${rama.x} ${rama.yMas} V ${rama.yTop} H 64"/>
+    const x = 36;
+    const yTop = 44;
+    const yBot = 122;
+    const yMas = 74;
+    const yMenos = 92;
+    const r = zig(72, yTop);
+    const via = `M ${x} ${yMas} V ${yTop} H 196 V ${yBot} H ${x} V ${yMenos}`;
+    const svg = `<svg id="rc-esquema" viewBox="0 0 228 148" class="dibujo dibujo-visor" role="img" aria-label="Resistencia y condensador electrolítico en serie">
+      <path class="cable-halo" d="M ${x} ${yMas} V ${yTop} H ${r.x}"/>
+      <path class="cable-halo" d="M ${r.fin} ${yTop} H 142"/>
+      <path class="cable-halo" d="M 164 ${yTop} H 196 V ${yBot} H ${x} V ${yMenos}"/>
+
+      <path class="cable-camino" d="M ${x} ${yMas} V ${yTop} H ${r.x}"/>
       ${r.svg}
-      <path class="cable" d="M ${r.fin} ${rama.yTop} H 140"/>
-      <line class="placa-mas" x1="140" y1="14" x2="140" y2="42"/>
-      <path class="placa-curva" d="M156 14 Q146 28 156 42"/>
-      <rect id="rc-nivel" class="carga" x="144" y="42" width="8" height="0"/>
-      <text class="polaridad" x="144" y="10">+</text>
-      <text class="polaridad" x="168" y="24">−</text>
-      <path class="cable" d="M 161 ${rama.yTop} H 196 V ${rama.yBot} H ${rama.x} V ${rama.yMenos}"/>
-      ${rama.svg}
-      <text class="etiqueta" x="70" y="54">R</text>
-      <text class="etiqueta" x="128" y="56">C</text>
-      ${portadores(via, 3)}
+      <path class="cable-camino" d="M ${r.fin} ${yTop} H 142"/>
+      <line class="placa-mas-v" x1="142" y1="28" x2="142" y2="60"/>
+      <path class="placa-curva-v" d="M 160 28 Q 148 44 160 60"/>
+      <rect id="rc-nivel" class="carga-v" x="147" y="42" width="7" height="0"/>
+      <text class="polaridad-v" x="132" y="22">+</text>
+      <text class="polaridad-v" x="163" y="22">−</text>
+      <path class="cable-camino" d="M 160 ${yTop} H 196 V ${yBot} H ${x} V ${yMenos}"/>
+
+      <path class="flujo-linea" d="M ${x} ${yMas} V ${yTop} H ${r.x}"/>
+      <path class="flujo-linea" d="M ${r.fin} ${yTop} H 142"/>
+      <path class="flujo-linea" d="M 160 ${yTop} H 196 V ${yBot} H ${x} V ${yMenos}"/>
+
+      <g class="simbolo-pila simbolo-pila-visor">
+        <line class="placa-mas-v" x1="${x - 16}" y1="${yMas}" x2="${x + 16}" y2="${yMas}"/>
+        <line class="placa-menos-v" x1="${x - 8}" y1="${yMenos}" x2="${x + 8}" y2="${yMenos}"/>
+        <text class="polaridad-v" x="${x - 27}" y="${yMas + 5}">+</text>
+        <text class="polaridad-v" x="${x - 27}" y="${yMenos + 5}">−</text>
+      </g>
+
+      ${portadores(via, 4)}
+
+      ${capsula((r.x + r.fin) / 2, 78, 34, "", "R")}
+      ${capsula(151, 86, 34, "", "C")}
     </svg>`;
+    return visorWrap("estado-rc", "En reposo", svg, "visor-rc");
   }
 
   function llave() {
-    const rama = pilaRama(26, 26, 176);
-    const rc = zig(64, rama.yTop);
-    const diodo = led(rc.fin + 16, rama.yTop);
-    const rb = zig(118, 108);
-    const bjt = npn(248, 108);
-    const via = `M ${rama.x} ${rama.yMas} V ${rama.yTop} H ${bjt.c.x} V ${rama.yBot} H ${rama.x} V ${rama.yMenos}`;
-    const viaBase = `M 48 ${rama.yTop} V 108 H ${bjt.b.x}`;
-    return `<svg id="llave-svg" viewBox="0 0 360 206" class="dibujo" role="img" aria-label="Transistor NPN como interruptor de un LED">
-      <path class="cable" d="M ${rama.x} ${rama.yMas} V ${rama.yTop} H 64"/>
+    const x = 40;
+    const yTop = 44;
+    const yBase = 128;
+    const yBot = 198;
+    const yMas = 114;
+    const yMenos = 132;
+    const xTap = 66;
+    const ySwA = 70;
+    const ySwB = 104;
+    const rc = zig(92, yTop);
+    const diodo = led(190, yTop);
+    const rb = zig(112, yBase);
+    const bjt = npn(266, yBase);
+    const via = `M ${x} ${yMas} V ${yTop} H ${bjt.c.x} V ${yBot} H ${x} V ${yMenos}`;
+    const viaBase = `M ${xTap} ${yTop} V ${yBase} H ${bjt.b.x}`;
+    const svg = `<svg id="llave-svg" viewBox="0 0 360 228" class="dibujo dibujo-visor" role="img" aria-label="Transistor NPN como interruptor de un LED">
+      <path class="cable-halo" d="M ${x} ${yMas} V ${yTop} H ${rc.x}"/>
+      <path class="cable-halo" d="M ${rc.fin} ${yTop} H 190"/>
+      <path class="cable-halo" d="M ${diodo.catodo} ${yTop} H ${bjt.c.x} V ${bjt.c.y}"/>
+      <path class="cable-halo" d="M ${bjt.e.x} ${bjt.e.y} V ${yBot} H ${x} V ${yMenos}"/>
+      <path class="cable-halo" d="M ${xTap} ${yTop} V ${ySwA}"/>
+      <path class="cable-halo" d="M ${xTap} ${ySwB} V ${yBase} H ${rb.x}"/>
+      <path class="cable-halo" d="M ${rb.fin} ${yBase} H ${bjt.b.x}"/>
+
+      <path class="cable-camino" d="M ${x} ${yMas} V ${yTop} H ${rc.x}"/>
       ${rc.svg}
-      <text class="etiqueta" x="74" y="56">Rc</text>
-      <path class="cable" d="M ${rc.fin} ${rama.yTop} H ${rc.fin + 16}"/>
+      <path class="cable-camino" d="M ${rc.fin} ${yTop} H 190"/>
       ${diodo.svg}
-      <path class="cable" d="M ${diodo.catodo} ${rama.yTop} H ${bjt.c.x} V ${bjt.c.y}"/>
+      <path class="cable-camino" d="M ${diodo.catodo} ${yTop} H ${bjt.c.x} V ${bjt.c.y}"/>
       ${bjt.svg}
-      <path class="cable" d="M ${bjt.e.x} ${bjt.e.y} V ${rama.yBot} H ${rama.x} V ${rama.yMenos}"/>
-      ${rama.svg}
-      <path class="cable" d="M 48 ${rama.yTop} V 58"/>
-      <circle class="nodo" cx="48" cy="58" r="4"/>
-      <circle class="nodo" cx="48" cy="86" r="4"/>
-      <path id="sw-llave" class="palanca" d=""/>
-      <g id="tecla-llave" transform="translate(68,72)">
-        <line class="palanca" x1="0" y1="-14" x2="0" y2="14"/>
-        <line class="palanca" x1="-14" y1="0" x2="0" y2="0"/>
+      <path class="cable-camino" d="M ${bjt.e.x} ${bjt.e.y} V ${yBot} H ${x} V ${yMenos}"/>
+
+      <path class="cable-camino" d="M ${xTap} ${yTop} V ${ySwA}"/>
+      <g id="sw-llave-brazo" class="palanca-brazo" transform="translate(${xTap},${ySwA}) rotate(-32)">
+        <line class="palanca-v" x1="0" y1="0" x2="0" y2="${ySwB - ySwA}"/>
+        <circle class="palanca-punta" cx="0" cy="${ySwB - ySwA}" r="3"/>
       </g>
-      <path class="cable" d="M 48 86 V 108 H 118"/>
+      <circle class="contacto-v" cx="${xTap}" cy="${ySwA}" r="4.5"/>
+      <circle class="contacto-v" cx="${xTap}" cy="${ySwB}" r="4.5"/>
+      <path class="cable-camino" d="M ${xTap} ${ySwB} V ${yBase} H ${rb.x}"/>
       ${rb.svg}
-      <text class="etiqueta" x="124" y="138">Rb</text>
-      <path class="cable" d="M ${rb.fin} 108 H ${bjt.b.x}"/>
-      ${portadores(via, 4)}
+      <path class="cable-camino" d="M ${rb.fin} ${yBase} H ${bjt.b.x}"/>
+
+      <path class="flujo-linea" d="M ${x} ${yMas} V ${yTop} H ${bjt.c.x} V ${yBot} H ${x} V ${yMenos}"/>
+      <path class="flujo-linea" d="M ${xTap} ${yTop} V ${yBase} H ${bjt.b.x}"/>
+
+      <g class="simbolo-pila simbolo-pila-visor">
+        <line class="placa-mas-v" x1="${x - 18}" y1="${yMas}" x2="${x + 18}" y2="${yMas}"/>
+        <line class="placa-menos-v" x1="${x - 9}" y1="${yMenos}" x2="${x + 9}" y2="${yMenos}"/>
+        <text class="polaridad-v" x="${x - 29}" y="${yMas + 5}">+</text>
+        <text class="polaridad-v" x="${x - 29}" y="${yMenos + 5}">−</text>
+      </g>
+
+      ${portadores(via, 5)}
       ${portadores(viaBase, 2)}
-    </svg>
+
+      ${capsula((rc.x + rc.fin) / 2, 78, 44, "", "Rc")}
+      ${capsula(202, 78, 52, "", "LED")}
+      ${capsula((rb.x + rb.fin) / 2, 162, 44, "", "Rb")}
+    </svg>`;
+    return `${visorWrap("estado-llave", "Corte · apagado", svg, "visor-llave")}
     <div class="to92" aria-hidden="true">
       <div class="cara"><span>BC547<br>cara plana</span></div>
       <div class="patas-to"><i>C</i><i>B</i><i>E</i></div>
     </div>`;
   }
 
+  function multimetroCompacto(cx, topY, modo, lecturaCustom) {
+    const lectura =
+      lecturaCustom ||
+      (modo === "corriente" ? "9,0 mA" : modo === "ohm" ? "1,00 kΩ" : "9,00 V");
+    const ang = modo === "corriente" ? 0 : modo === "ohm" ? 42 : -42;
+    const jackY = topY + 97;
+    const ma = { x: cx - 26, y: jackY };
+    const com = { x: cx, y: jackY };
+    const vo = { x: cx + 26, y: jackY };
+    const maAct = modo === "corriente";
+    const voAct = modo !== "corriente";
+    const svg = `<g class="dmm-compacto">
+      <rect class="dmm-cuerpo" x="${cx - 46}" y="${topY}" width="92" height="114" rx="10"/>
+      <rect class="dmm-lcd" x="${cx - 36}" y="${topY + 8}" width="72" height="23" rx="4"/>
+      <text class="dmm-lcd-txt" x="${cx + 31}" y="${topY + 24}" text-anchor="end">${lectura}</text>
+
+      <g class="dmm-dial" transform="translate(${cx},${topY + 62})">
+        <circle class="dmm-aro" r="16"/>
+        <text class="dmm-marca${modo === "tension" ? " act" : ""}" x="-17" y="-11" text-anchor="end">V</text>
+        <text class="dmm-marca${modo === "corriente" ? " act" : ""}" x="0" y="-20" text-anchor="middle">mA</text>
+        <text class="dmm-marca${modo === "ohm" ? " act" : ""}" x="17" y="-11" text-anchor="start">Ω</text>
+        <g transform="rotate(${ang})">
+          <rect class="dmm-perilla" x="-3" y="-12" width="6" height="24" rx="3"/>
+          <circle class="dmm-punta" cx="0" cy="-8.5" r="2.1"/>
+        </g>
+      </g>
+
+      <text class="dmm-borna-txt" x="${ma.x}" y="${jackY - 9}" text-anchor="middle">mA</text>
+      <text class="dmm-borna-txt" x="${com.x}" y="${jackY - 9}" text-anchor="middle">COM</text>
+      <text class="dmm-borna-txt" x="${vo.x}" y="${jackY - 9}" text-anchor="middle">VΩ</text>
+
+      <circle class="dmm-borna${maAct ? " roja" : ""}" cx="${ma.x}" cy="${jackY}" r="5.5"/>
+      <circle class="dmm-borna negra" cx="${com.x}" cy="${jackY}" r="5.5"/>
+      <circle class="dmm-borna${voAct ? " roja" : ""}" cx="${vo.x}" cy="${jackY}" r="5.5"/>
+    </g>`;
+    return { ma, com, vo, svg };
+  }
+
+  function puntaCola(tipX, tipY, angDeg) {
+    const rad = (angDeg * Math.PI) / 180;
+    return {
+      x: +(tipX - Math.sin(rad) * 32).toFixed(1),
+      y: +(tipY + Math.cos(rad) * 32).toFixed(1),
+    };
+  }
+
+  function puntaPrueba(tipX, tipY, angDeg, esRoja) {
+    const cls = esRoja ? "punta-mango roja" : "punta-mango negra";
+    return `<g transform="translate(${tipX},${tipY}) rotate(${angDeg})">
+      <line class="punta-aguja" x1="0" y1="0" x2="0" y2="11"/>
+      <rect class="punta-collar" x="-4.5" y="10" width="9" height="4" rx="1.5"/>
+      <rect class="${cls}" x="-3.8" y="14" width="7.6" height="20" rx="3"/>
+    </g>`;
+  }
+
   function medirTension() {
-    const rama = pilaRama(28, 36, 148);
-    const r = zig(100, rama.yTop);
-    return `<svg viewBox="0 0 360 168" class="dibujo" role="img" aria-label="Voltímetro en paralelo con la resistencia">
-      <path class="cable" d="M ${rama.x} ${rama.yMas} V ${rama.yTop} H 100"/>
+    const x = 42;
+    const yTop = 64;
+    const yBot = 244;
+    const yMas = 136;
+    const yMenos = 154;
+    const r = zig(156, yTop);
+    const dmm = multimetroCompacto(180, 96, "tension");
+    const cRed = puntaCola(r.x, yTop + 2, 32);
+    const cBlk = puntaCola(r.fin, yTop + 2, -32);
+    const svg = `<svg viewBox="0 0 360 262" class="dibujo dibujo-visor vivo" role="img" aria-label="Multímetro digital en paralelo midiendo +9,00 V con punta roja en el lado positivo">
+      <path class="cable-halo" d="M ${x} ${yMas} V ${yTop} H ${r.x}"/>
+      <path class="cable-halo" d="M ${r.fin} ${yTop} H 318 V ${yBot} H ${x} V ${yMenos}"/>
+
+      <path class="cable-camino" d="M ${x} ${yMas} V ${yTop} H ${r.x}"/>
       ${r.svg}
-      <path class="cable" d="M ${r.fin} ${rama.yTop} H 320 V ${rama.yBot} H ${rama.x} V ${rama.yMenos}"/>
-      ${rama.svg}
-      <line class="punta-roja" x1="112" y1="96" x2="100" y2="42"/>
-      <line class="punta-negra" x1="148" y1="96" x2="${r.fin}" y2="42"/>
-      <circle class="medidor" cx="130" cy="112" r="22"/>
-      <text class="sim" x="122" y="118">V</text>
-      <text class="polaridad punta-etiq-roja" x="88" y="58">+</text>
-      <text class="polaridad" x="${r.fin - 2}" y="58">−</text>
+      <path class="cable-camino" d="M ${r.fin} ${yTop} H 318 V ${yBot} H ${x} V ${yMenos}"/>
+
+      <g class="simbolo-pila simbolo-pila-visor">
+        <line class="placa-mas-v" x1="${x - 20}" y1="${yMas}" x2="${x + 20}" y2="${yMas}"/>
+        <line class="placa-menos-v" x1="${x - 10}" y1="${yMenos}" x2="${x + 10}" y2="${yMenos}"/>
+        <text class="polaridad-v" x="${x - 32}" y="${yMas + 5}">+</text>
+        <text class="polaridad-v" x="${x - 32}" y="${yMenos + 5}">−</text>
+      </g>
+
+      ${dmm.svg}
+      <path class="cable-dmm-negro" d="M ${dmm.com.x} ${dmm.com.y} C ${dmm.com.x} 214, 266 226, 260 156 C 256 124, 240 112, ${cBlk.x} ${cBlk.y}"/>
+      <path d="M ${dmm.vo.x} ${dmm.vo.y} C ${dmm.vo.x + 10} 232, 92 238, 98 158 C 102 124, 118 112, ${cRed.x} ${cRed.y}" fill="none" stroke="#0b1117" stroke-width="5.6" stroke-linecap="round"/>
+      <path class="cable-dmm-rojo" d="M ${dmm.vo.x} ${dmm.vo.y} C ${dmm.vo.x + 10} 232, 92 238, 98 158 C 102 124, 118 112, ${cRed.x} ${cRed.y}"/>
+      <circle fill="#ef4444" stroke="#fca5a5" stroke-width="0.9" cx="${dmm.vo.x}" cy="${dmm.vo.y}" r="3.6"/>
+      <circle fill="#cbd5e1" stroke="#f8fafc" stroke-width="0.9" cx="${dmm.com.x}" cy="${dmm.com.y}" r="3.6"/>
+
+      ${puntaPrueba(r.x, yTop + 2, 32, true)}
+      ${puntaPrueba(r.fin, yTop + 2, -32, false)}
+      <circle class="contacto-v" cx="${r.x}" cy="${yTop}" r="3.5"/>
+      <circle class="contacto-v" cx="${r.fin}" cy="${yTop}" r="3.5"/>
+
+      ${capsula((r.x + r.fin) / 2, 24, 44, "", "R")}
+      ${capsula(114, 42, 32, "", "+")}
+      ${capsula(246, 42, 32, "", "−")}
     </svg>`;
+    return visorWrap("", "En paralelo · con pila", svg);
   }
 
   function medirCorriente() {
-    const rama = pilaRama(28, 36, 140);
-    const r = zig(108, rama.yTop);
-    return `<svg viewBox="0 0 360 168" class="dibujo" role="img" aria-label="Amperímetro en serie, el lazo está abierto donde entra el medidor">
-      <path class="cable" d="M ${rama.x} ${rama.yMas} V ${rama.yTop} H 108"/>
+    const x = 42;
+    const yTop = 62;
+    const yBot = 236;
+    const yMas = 132;
+    const yMenos = 150;
+    const r = zig(156, yTop);
+    const dmm = multimetroCompacto(180, 92, "corriente");
+    const cBlk = puntaCola(124, yBot, -108);
+    const cRed = puntaCola(236, yBot, 108);
+    const svg = `<svg viewBox="0 0 360 262" class="dibujo dibujo-visor vivo" role="img" aria-label="Multímetro digital en serie midiendo +9,0 mA con punta roja donde entra la corriente">
+      <path class="cable-halo" d="M ${x} ${yMas} V ${yTop} H ${r.x}"/>
+      <path class="cable-halo" d="M ${r.fin} ${yTop} H 318 V ${yBot} H 236"/>
+      <path class="cable-halo" d="M 124 ${yBot} H ${x} V ${yMenos}"/>
+
+      <path class="cable-camino" d="M ${x} ${yMas} V ${yTop} H ${r.x}"/>
       ${r.svg}
-      <path class="cable" d="M ${r.fin} ${rama.yTop} H 320 V ${rama.yBot} H 186"/>
-      <circle class="medidor" cx="164" cy="${rama.yBot}" r="22"/>
-      <text class="sim" x="156" y="${rama.yBot + 6}">A</text>
-      <path class="cable" d="M 142 ${rama.yBot} H ${rama.x} V ${rama.yMenos}"/>
-      ${rama.svg}
-      <text class="etiqueta" x="118" y="68">R</text>
+      <path class="cable-camino" d="M ${r.fin} ${yTop} H 318 V ${yBot} H 236"/>
+      <path class="cable-camino" d="M 124 ${yBot} H ${x} V ${yMenos}"/>
+
+      <g class="simbolo-pila simbolo-pila-visor">
+        <line class="placa-mas-v" x1="${x - 20}" y1="${yMas}" x2="${x + 20}" y2="${yMas}"/>
+        <line class="placa-menos-v" x1="${x - 10}" y1="${yMenos}" x2="${x + 10}" y2="${yMenos}"/>
+        <text class="polaridad-v" x="${x - 32}" y="${yMas + 5}">+</text>
+        <text class="polaridad-v" x="${x - 32}" y="${yMenos + 5}">−</text>
+      </g>
+
+      ${dmm.svg}
+      <path class="cable-dmm-negro" d="M ${dmm.com.x} ${dmm.com.y} C ${dmm.com.x - 14} 214, 98 206, ${cBlk.x} ${cBlk.y}"/>
+      <path d="M ${dmm.ma.x} ${dmm.ma.y} C ${dmm.ma.x + 8} 222, 268 206, ${cRed.x} ${cRed.y}" fill="none" stroke="#0b1117" stroke-width="5.6" stroke-linecap="round"/>
+      <path class="cable-dmm-rojo" d="M ${dmm.ma.x} ${dmm.ma.y} C ${dmm.ma.x + 8} 222, 268 206, ${cRed.x} ${cRed.y}"/>
+      <circle fill="#ef4444" stroke="#fca5a5" stroke-width="0.9" cx="${dmm.ma.x}" cy="${dmm.ma.y}" r="3.6"/>
+      <circle fill="#cbd5e1" stroke="#f8fafc" stroke-width="0.9" cx="${dmm.com.x}" cy="${dmm.com.y}" r="3.6"/>
+
+      ${puntaPrueba(236, yBot, 108, true)}
+      ${puntaPrueba(124, yBot, -108, false)}
+      <circle class="contacto-v" cx="124" cy="${yBot}" r="3.8"/>
+      <circle class="contacto-v" cx="236" cy="${yBot}" r="3.8"/>
+
+      ${capsula((r.x + r.fin) / 2, 24, 44, "", "R")}
+      ${capsula(276, 114, 74, "", "En serie")}
     </svg>`;
+    return visorWrap("", "En serie · clavija mA", svg);
   }
 
   function medirOhm() {
-    const r = zig(118, 48);
-    return `<svg viewBox="0 0 360 160" class="dibujo" role="img" aria-label="Óhmetro con la resistencia sola y la pila fuera">
-      <text class="etiqueta" x="20" y="28">Sin pila</text>
+    const r = zig(156, 76);
+    const dmm = multimetroCompacto(180, 120, "ohm");
+    const cRed = puntaCola(r.fin, 78, -32);
+    const cBlk = puntaCola(r.x, 78, 32);
+    const svg = `<svg viewBox="0 0 360 258" class="dibujo dibujo-visor" role="img" aria-label="Multímetro digital midiendo 1,00 kΩ sin pila">
+      <path class="cable-camino" d="M 88 76 H ${r.x}"/>
       ${r.svg}
-      <line class="punta-roja" x1="128" y1="108" x2="118" y2="54"/>
-      <line class="punta-negra" x1="176" y1="108" x2="${r.fin}" y2="54"/>
-      <circle class="medidor" cx="152" cy="124" r="22"/>
-      <text class="sim" x="142" y="130">Ω</text>
+      <path class="cable-camino" d="M ${r.fin} 76 H 272"/>
+
+      ${dmm.svg}
+      <path class="cable-dmm-rojo" d="M ${dmm.vo.x} ${dmm.vo.y} C ${dmm.vo.x + 26} ${dmm.vo.y + 18}, 270 218, 258 162 C 252 132, 236 118, ${cRed.x} ${cRed.y}"/>
+      <path class="cable-dmm-negro" d="M ${dmm.com.x} ${dmm.com.y} C ${dmm.com.x - 10} ${dmm.com.y + 28}, 96 246, 98 168 C 99 134, 118 118, ${cBlk.x} ${cBlk.y}"/>
+      <circle fill="#ef4444" stroke="#fca5a5" stroke-width="0.9" cx="${dmm.vo.x}" cy="${dmm.vo.y}" r="3.6"/>
+      <circle fill="#cbd5e1" stroke="#f8fafc" stroke-width="0.9" cx="${dmm.com.x}" cy="${dmm.com.y}" r="3.6"/>
+
+      ${puntaPrueba(r.fin, 78, -32, true)}
+      ${puntaPrueba(r.x, 78, 32, false)}
+      <circle class="contacto-v" cx="${r.x}" cy="76" r="3.5"/>
+      <circle class="contacto-v" cx="${r.fin}" cy="76" r="3.5"/>
+
+      ${capsula(82, 24, 134, "", "Pila desconectada")}
+      ${capsula((r.x + r.fin) / 2, 46, 44, "", "R")}
     </svg>`;
+    return visorWrap("", "Sin pila · en reposo", svg);
   }
 
   function icono(id) {
@@ -453,61 +864,101 @@ globalThis.DibujoBanco = (function () {
   }
 
   function mini(id, interior) {
-    return `<svg class="dibujo quiz-svg" viewBox="0 0 360 92" role="img" aria-label="${id}">${interior}</svg>`;
+    const svg = `<svg class="dibujo dibujo-visor quiz-svg" viewBox="0 0 360 92" role="img" aria-label="${id}">${interior}</svg>`;
+    return visorWrap("", "Repaso", svg);
   }
 
   function quiz(id) {
-    const r = zig(150, 46);
+    const r = zig(150, 36);
     const mapas = {
       abierto: mini(
         "camino",
-        `${lampara(180, 46)}<path class="cable ok-luz mal-luz" d="M40 46 H164 M196 46 H300"/>`,
+        `<path class="cable-camino ok-luz mal-luz" d="M40 46 H164 M196 46 H300"/>
+         <g class="lampara-visor" transform="translate(180,46)">
+           <circle class="vidrio-v" r="16"/>
+           <path class="filamento-v" d="M-6 7 L-6 1 C-8 -8, -2 -8, -2 1 L-2 7 M2 7 L2 1 C2 -8, 8 -8, 6 1 L6 7"/>
+           <rect class="casquillo-v" x="-7" y="12" width="14" height="5" rx="2"/>
+         </g>`,
       ),
-      ohm: mini("ohm", `<text class="v-sobre ok-luz mal-luz" x="40" y="54">I = V / R</text>`),
+      ohm: mini(
+        "ohm",
+        `${capsula(180, 46, 136, "", "I = V / R", "quiz-capsula ok-luz mal-luz")}`,
+      ),
       serie: mini(
         "serie",
-        `<path class="cable" d="M20 46 H40"/>${zig(40, 46).svg}<path class="cable" d="M88 46 H120"/>${zig(120, 46).svg}<text class="etiqueta ok-luz mal-luz" x="250" y="52">serie</text>`,
+        `<path class="cable-camino ok-luz mal-luz" d="M40 46 H86 M134 46 H186 M234 46 H320"/>
+         ${zig(86, 46).svg}${zig(186, 46).svg}
+         <circle class="contacto-v ok-luz mal-luz" cx="40" cy="46" r="3.5"/>
+         <circle class="contacto-v ok-luz mal-luz" cx="320" cy="46" r="3.5"/>
+         ${capsula(110, 74, 42, "", "R1")}
+         ${capsula(210, 74, 42, "", "R2")}`,
       ),
       paralelo: mini(
         "paralelo",
-        `<path class="cable" d="M30 30 H80"/>${zig(80, 30).svg}<path class="cable" d="M30 30 V62 H80"/>${zig(80, 62).svg}<text class="etiqueta ok-luz mal-luz" x="220" y="52">paralelo</text>`,
+        `<path class="cable-camino ok-luz mal-luz" d="M48 46 H92 M92 26 V66 M92 26 H156 M204 26 H268 M92 66 H156 M204 66 H268 M268 26 V66 M268 46 H312"/>
+         ${zig(156, 26).svg}${zig(156, 66).svg}
+         <circle class="contacto-v ok-luz mal-luz" cx="92" cy="46" r="3.6"/>
+         <circle class="contacto-v ok-luz mal-luz" cx="268" cy="46" r="3.6"/>
+         <circle class="contacto-v" cx="92" cy="26" r="3"/>
+         <circle class="contacto-v" cx="268" cy="26" r="3"/>
+         <circle class="contacto-v" cx="92" cy="66" r="3"/>
+         <circle class="contacto-v" cx="268" cy="66" r="3"/>`,
       ),
       color: mini(
         "color",
-        `<rect class="pot-cuerpo" x="70" y="36" width="180" height="22" rx="11"/>
-         <line x1="100" y1="36" x2="100" y2="58" stroke="#7a3e22" stroke-width="8"/>
-         <line x1="122" y1="36" x2="122" y2="58" stroke="#1b1b1b" stroke-width="8"/>
-         <line x1="144" y1="36" x2="144" y2="58" stroke="#d23b2f" stroke-width="8"/>
-         <line class="ok-luz mal-luz" x1="210" y1="36" x2="210" y2="58" stroke="#d4a017" stroke-width="8"/>`,
+        `<path class="cable-camino" d="M36 46 H90 M270 46 H324"/>
+         <rect class="quiz-res-cuerpo" x="90" y="34" width="180" height="24" rx="12"/>
+         <line x1="122" y1="34" x2="122" y2="58" stroke="#7a3e22" stroke-width="8"/>
+         <line x1="146" y1="34" x2="146" y2="58" stroke="#1b1b1b" stroke-width="8"/>
+         <line x1="170" y1="34" x2="170" y2="58" stroke="#d23b2f" stroke-width="8"/>
+         <line class="ok-luz mal-luz" x1="234" y1="34" x2="234" y2="58" stroke="#d4a017" stroke-width="8"/>`,
       ),
-      led: mini("led", `${led(150, 46).svg}<text class="etiqueta ok-luz mal-luz" x="210" y="52">cátodo</text>`),
+      led: mini(
+        "led",
+        `<path class="cable-camino ok-luz mal-luz" d="M70 46 H162 M180 46 H290"/>
+         ${led(162, 46).svg}
+         ${capsula(228, 72, 66, "", "cátodo")}`,
+      ),
       metro: mini(
         "metro",
-        `${r.svg}<line class="punta-roja ok-luz mal-luz" x1="160" y1="78" x2="150" y2="52"/><line class="punta-negra ok-luz mal-luz" x1="200" y1="78" x2="${r.fin}" y2="52"/><circle class="medidor" cx="180" cy="78" r="12"/><text class="sim" x="174" y="82">V</text>`,
+        `<path class="cable-camino" d="M84 36 H150 M198 36 H264"/>
+         ${r.svg}
+         <path class="cable-dmm-rojo ok-luz mal-luz" d="M168 68 L150 42"/>
+         <path class="cable-dmm-negro ok-luz mal-luz" d="M180 68 L198 42"/>
+         <circle class="contacto-v" cx="150" cy="36" r="3.4"/>
+         <circle class="contacto-v" cx="198" cy="36" r="3.4"/>
+         <circle class="medidor-v" cx="174" cy="68" r="13"/>
+         <text class="sim-v quiz-sim-v" x="174" y="73" text-anchor="middle">V</text>`,
       ),
       rc: mini(
         "rc",
-        `<path class="trazo ok-luz mal-luz" d="M24 70 C70 70 80 28 130 28 C170 28 180 40 230 24"/>
-         <line class="placa-mas" x1="250" y1="28" x2="250" y2="64"/>
-         <path class="placa-curva" d="M266 28 Q256 46 266 64"/>
-         <text class="polaridad" x="238" y="24">+</text>
-         <text class="etiqueta" x="120" y="18">τ</text>`,
+        `<path class="quiz-curva ok-luz mal-luz" d="M36 68 C82 68 92 30 142 30 C182 30 192 40 232 28"/>
+         <path class="cable-camino" d="M236 46 H252 M270 46 H308"/>
+         <line class="placa-mas-v" x1="252" y1="26" x2="252" y2="66"/>
+         <path class="placa-curva-v" d="M272 26 Q260 46 272 66"/>
+         <text class="polaridad-v" x="239" y="24">+</text>
+         ${capsula(138, 16, 30, "", "τ")}`,
       ),
       divisor: mini(
         "divisor",
-        `${zigLargo(70, 50, 8).svg}
-         <path class="palanca ok-luz mal-luz" d="M116 30 L130 46"/>
-         <polygon class="flecha-e" points="136,52 124,42 130,36"/>
-         <text class="etiqueta" x="148" y="36">salida</text>`,
+        `<path class="cable-camino" d="M40 52 H96 M224 52 H320"/>
+         ${zigLargo(96, 52, 8).svg}
+         <path class="palanca-v ok-luz mal-luz" d="M148 24 L160 44"/>
+         <polygon class="flecha-cursor-v ok-luz mal-luz" points="164,50 153,40 164,37"/>
+         ${capsula(226, 24, 72, "", "salida")}`,
       ),
-      llave: mini("llave", npn(180, 46).svg),
+      llave: mini(
+        "llave",
+        `<path class="cable-camino ok-luz mal-luz" d="M90 46 H150 M180 16 V6 M180 76 V86"/>
+         ${npn(180, 46).svg}`,
+      ),
     };
     return mapas[id] || mini(id, "");
   }
 
   function huecos() {
     let s = "";
-    for (let i = 0; i < 14; i += 1) {
+    for (let i = 0; i < 12; i += 1) {
       const x = 46 + i * 17;
       s += `<circle class="hoyo-d" cx="${x}" cy="22" r="2.4"/><circle class="hoyo-d" cx="${x}" cy="40" r="2.4"/>`;
     }
@@ -535,9 +986,11 @@ globalThis.DibujoBanco = (function () {
   function resVert(x, yA, yB, bandas) {
     const y0 = Math.min(yA, yB);
     const y1 = Math.max(yA, yB);
-    const top = y0 + 5;
-    const bot = y1 - 5;
-    const h = Math.max(16, bot - top);
+    const span = y1 - y0;
+    const pad = span >= 36 ? 9 : 5;
+    const top = y0 + pad;
+    const bot = y1 - pad;
+    const h = Math.max(14, bot - top);
     const cols = bandas || ["#7a3e22", "#1b1b1b", "#d23b2f", "#c9a227"];
     let s = `<line class="pata-res" x1="${x}" y1="${y0}" x2="${x}" y2="${top}"/>`;
     s += `<line class="pata-res" x1="${x}" y1="${bot}" x2="${x}" y2="${y1}"/>`;
@@ -575,100 +1028,131 @@ globalThis.DibujoBanco = (function () {
     </g>`;
   }
 
-  function tablero(extra, nota) {
+  function tablero(extra, nota, estadoTxt, conMedidor) {
     const bandas = [74, 94, 114, 134, 154]
       .map(
         (y) =>
-          `<rect class="neto" x="50" y="${y - 7}" width="78" height="14" rx="4"/><rect class="neto" x="162" y="${y - 7}" width="78" height="14" rx="4"/>`,
+          `<rect class="neto-v" x="48" y="${y - 7}" width="80" height="14" rx="4"/><rect class="neto-v" x="160" y="${y - 7}" width="80" height="14" rx="4"/>`,
       )
       .join("");
-    return `<figure class="placa-fig">
-      <svg viewBox="0 0 320 186" class="dibujo" role="img" aria-label="Protoboard">
-        <rect class="cuerpo-proto" x="6" y="6" width="308" height="174" rx="14"/>
-        <rect class="riel-mas" x="34" y="14" width="250" height="16" rx="4"/>
-        <rect class="riel-menos" x="34" y="32" width="250" height="16" rx="4"/>
-        <text class="polaridad" x="14" y="26">+</text>
-        <text class="polaridad" x="14" y="44">−</text>
-        <rect class="zanja" x="138" y="64" width="16" height="104" rx="3"/>
+    const vbW = conMedidor ? 364 : 292;
+    const body = `<svg viewBox="0 0 ${vbW} 186" class="dibujo dibujo-visor dibujo-proto" role="img" aria-label="Protoboard en banco de pruebas">
+        <rect class="cuerpo-proto-v" x="10" y="8" width="248" height="170" rx="12"/>
+        <rect class="riel-mas-v" x="34" y="14" width="214" height="16" rx="4"/>
+        <rect class="riel-menos-v" x="34" y="32" width="214" height="16" rx="4"/>
+        <text class="polaridad-riel mas" x="22" y="26" text-anchor="middle">+</text>
+        <text class="polaridad-riel menos" x="22" y="44" text-anchor="middle">−</text>
+        <rect class="zanja-v" x="136" y="64" width="16" height="104" rx="3"/>
         ${bandas}
         ${huecos()}
         ${extra}
-      </svg>
+      </svg>`;
+    return `<figure class="placa-fig placa-fig-visor">
+      ${visorWrap("", estadoTxt || "Banco de pruebas", body)}
       <figcaption>${nota}</figcaption>
     </figure>`;
+  }
+
+  function medidorLateral(modo, lectura, tipRed, tipBlk, angRed, angBlk) {
+    const scale = 0.84;
+    const ox = 270;
+    const oy = 42;
+    const dmm = multimetroCompacto(46, 0, modo, lectura);
+    const sx = (p) => +(ox + p.x * scale).toFixed(1);
+    const sy = (p) => +(oy + p.y * scale).toFixed(1);
+    const voPt = { x: sx(dmm.vo), y: sy(dmm.vo) };
+    const maPt = { x: sx(dmm.ma), y: sy(dmm.ma) };
+    const comPt = { x: sx(dmm.com), y: sy(dmm.com) };
+    const rJack = modo === "corriente" ? maPt : voPt;
+    const cRed = puntaCola(tipRed.x, tipRed.y, angRed);
+    const cBlk = puntaCola(tipBlk.x, tipBlk.y, angBlk);
+    return `<g transform="translate(${ox},${oy}) scale(${scale})">${dmm.svg}</g>
+      <path class="cable-dmm-negro" d="M ${comPt.x} ${comPt.y} C ${comPt.x - 16} 166, 224 166, ${cBlk.x} ${cBlk.y}"/>
+      <path d="M ${rJack.x} ${rJack.y} C ${rJack.x - 2} 174, 208 174, ${cRed.x} ${cRed.y}" fill="none" stroke="#0b1117" stroke-width="5" stroke-linecap="round"/>
+      <path class="cable-dmm-rojo" d="M ${rJack.x} ${rJack.y} C ${rJack.x - 2} 174, 208 174, ${cRed.x} ${cRed.y}"/>
+      <circle fill="#ef4444" stroke="#fca5a5" stroke-width="0.9" cx="${rJack.x}" cy="${rJack.y}" r="3.2"/>
+      <circle fill="#cbd5e1" stroke="#f8fafc" stroke-width="0.9" cx="${comPt.x}" cy="${comPt.y}" r="3.2"/>
+      ${puntaPrueba(tipRed.x, tipRed.y, angRed, true)}
+      ${puntaPrueba(tipBlk.x, tipBlk.y, angBlk, false)}
+      <circle class="contacto-v" cx="${tipRed.x}" cy="${tipRed.y}" r="3"/>
+      <circle class="contacto-v" cx="${tipBlk.x}" cy="${tipBlk.y}" r="3"/>`;
   }
 
   function mesa(id) {
     const notas = {
       proto: tablero(
         `<path class="puente-rojo" d="M56 74 H120"/>
-         <path class="puente-rojo" d="M120 74 H138 M154 74 H168"/>
-         ${etiquetaClara(248, 58, "canaleta", "middle")}`,
+         <path class="cable-proto-puente" d="M104 74 C118 58, 154 58, 168 74"/>
+         ${capsula(198, 58, 70, "", "Canaleta")}`,
         "Cada riel es un solo nodo. En cada mitad, los cinco agujeros de una fila están conectados. La canaleta central separa las dos mitades: solo un cable las une.",
+        "Sin pila · continuidad",
+        false,
       ),
       luz: tablero(
-        `<path class="puente-rojo" d="M56 22 V74 H104"/>
-         ${resVert(104, 74, 94, ["#d23b2f", "#d23b2f", "#1b1b1b", "#c9a227"])}
-         ${ledFisico(104, 94, 168, 94)}
-         <path class="puente-negro" d="M168 94 H232 V40"/>
-         ${etiquetaClara(40, 112, "pata larga")}
-         ${etiquetaClara(196, 78, "plana")}`,
-        "El puente rojo sale del riel +. La resistencia une dos filas de la misma mitad y el LED pasa a la otra: la pata larga va hacia la resistencia y la cara plana, hacia el riel −.",
+        `<path class="puente-rojo" d="M63 22 V62 H72 V74"/>
+         ${resVert(88, 74, 114, ["#d23b2f", "#d23b2f", "#1b1b1b", "#c9a227"])}
+         ${ledFisico(104, 114, 168, 114)}
+         <path class="puente-negro-v" d="M200 114 V134 H233 V40"/>
+         ${capsula(68, 146, 82, "", "Pata larga")}
+         ${capsula(190, 84, 52, "", "Plana")}`,
+        "Cada pata y cada puente va en su propio orificio: el puente rojo entra a la fila 1; la resistencia baja de la fila 1 a la 3 dejando ver ambas patas; el LED cruza la canaleta en la fila 3, y la salida va al riel −.",
+        "Con pila 9 V",
+        false,
       ),
       colores: tablero(
         `${resVert(88, 94, 134, ["#7a3e22", "#1b1b1b", "#d23b2f", "#c9a227"])}
-         <line class="punta-roja" x1="48" y1="118" x2="88" y2="94"/>
-         <line class="punta-negra" x1="48" y1="148" x2="88" y2="134"/>
-         <circle class="medidor" cx="40" cy="136" r="14"/>
-         <text class="sim" x="32" y="140">Ω</text>
-         ${etiquetaClara(200, 70, "sin pila", "middle")}`,
-        "La resistencia se mide sola, con una punta del óhmetro en cada pata y sin la pila en el tablero.",
+         ${capsula(88, 66, 56, "", "1 kΩ")}
+         ${medidorLateral("ohm", "1,00 kΩ", { x: 104, y: 94 }, { x: 104, y: 134 }, -74, -96)}`,
+        "La resistencia se mide sola, en dos filas distintas y sin la pila. Las puntas apoyan en orificios libres de esas mismas filas.",
+        "Sin pila · óhmetro",
+        true,
       ),
       serie: tablero(
-        `<path class="puente-rojo" d="M56 22 V74 H88"/>
-         ${resVert(88, 74, 94, ["#7a3e22", "#1b1b1b", "#d23b2f", "#c9a227"])}
-         ${resVert(88, 94, 114, ["#d23b2f", "#d23b2f", "#1b1b1b", "#c9a227"])}
-         <path class="puente-negro" d="M88 114 V154 H232 V40"/>
-         <line class="punta-roja" x1="28" y1="68" x2="88" y2="74"/>
-         <line class="punta-negra" x1="28" y1="100" x2="88" y2="94"/>
-         ${etiquetaClara(108, 86, "R1")}
-         ${etiquetaClara(108, 108, "R2")}
-         ${etiquetaClara(34, 54, "Voltímetro (en paralelo)")}`,
-        "Las dos resistencias están en serie. El voltímetro se conecta en paralelo con cada una, sin abrir el circuito. Las caídas esperadas están en los valores de arriba.",
+        `<path class="puente-rojo" d="M63 22 V62 H56 V74"/>
+         ${resVert(72, 74, 114, ["#7a3e22", "#1b1b1b", "#d23b2f", "#c9a227"])}
+         ${resVert(88, 114, 154, ["#d23b2f", "#d23b2f", "#1b1b1b", "#c9a227"])}
+         <path class="puente-negro-v" d="M104 154 H233 V40"/>
+         ${capsula(38, 94, 30, "", "R1")}
+         ${capsula(50, 134, 30, "", "R2")}
+         ${medidorLateral("tension", "4,50 V", { x: 104, y: 74 }, { x: 104, y: 114 }, -74, -96)}`,
+        "Cada terminal ocupa su propio orificio y ambas resistencias saltan una fila libre para mostrar sus dos patas. El voltímetro apoya sus puntas en orificios libres de las filas de R1.",
+        "Con pila · voltímetro",
+        true,
       ),
       paralelo: tablero(
-        `${resVert(72, 74, 94, ["#7a3e22", "#1b1b1b", "#d23b2f", "#c9a227"])}
-         ${resVert(104, 74, 94, ["#d23b2f", "#d23b2f", "#1b1b1b", "#c9a227"])}
-         <line class="punta-roja" x1="150" y1="64" x2="88" y2="74"/>
-         <line class="punta-negra" x1="150" y1="118" x2="88" y2="94"/>
-         <circle class="medidor" cx="168" cy="92" r="14"/>
-         <text class="sim" x="160" y="96">Ω</text>
-         ${etiquetaClara(48, 64, "R1")}
-         ${etiquetaClara(112, 64, "R2")}
-         ${etiquetaClara(248, 78, "sin pila", "middle")}`,
-        "Las dos resistencias comparten la fila de arriba y la de abajo: eso es un paralelo. Mide sin pila; el valor esperado está arriba.",
+        `${resVert(72, 74, 114, ["#7a3e22", "#1b1b1b", "#d23b2f", "#c9a227"])}
+         ${resVert(104, 74, 114, ["#d23b2f", "#d23b2f", "#1b1b1b", "#c9a227"])}
+         ${capsula(72, 58, 34, "", "R1")}
+         ${capsula(112, 58, 34, "", "R2")}
+         ${medidorLateral("ohm", "500 Ω", { x: 120, y: 74 }, { x: 120, y: 114 }, -74, -96)}`,
+        "R1 y R2 van en columnas distintas saltando una fila libre para ver sus patas, y comparten las filas 1 y 3 por dentro. Las puntas del óhmetro apoyan en orificios libres de esas mismas filas.",
+        "Sin pila · óhmetro",
+        true,
       ),
       rc: tablero(
-        `<path class="puente-rojo" d="M72 22 V74 H88"/>
-         ${electroFisico(88, 74, 40)}
-         <path class="puente-negro" d="M88 40 H168"/>
-         ${ledFisico(120, 74, 120, 114)}
-         <path class="puente-rojo" d="M88 74 H120"/>
-         <path class="puente-negro" d="M120 114 H216 V40"/>
-         ${etiquetaClara(196, 56, "raya −")}
-         ${etiquetaClara(40, 108, "pata larga")}`,
-        "El positivo del electrolítico va al nodo y la raya, al riel −. La pata larga del LED también va a ese nodo.",
+        `<path class="puente-rojo" d="M63 22 V62 H56 V74"/>
+         ${electroFisico(72, 74, 40)}
+         <path class="puente-negro-v" d="M72 40 H80"/>
+         ${ledFisico(104, 74, 104, 114)}
+         <path class="puente-negro-v" d="M120 114 H216 V40"/>
+         ${capsula(190, 56, 62, "", "Raya −")}
+         ${capsula(54, 122, 82, "", "Pata larga")}`,
+        "El puente rojo, el positivo del electrolítico y la pata larga del LED van en orificios distintos de la misma fila. El negativo del electrolítico y el retorno del LED llegan al riel −.",
+        "Con pila 9 V · RC",
+        false,
       ),
       llave: tablero(
-        `<path class="cara-mini" d="M176 70 h40 a16 16 0 0 1 0 32 h-40 z"/>
-         ${etiquetaClara(248, 88, "plana", "middle")}
-         <path class="pieza" d="M184 102 V94"/>
-         <path class="pieza" d="M196 102 V114"/>
-         <path class="pieza" d="M208 102 V134"/>
-         ${etiquetaClara(156, 96, "C", "end")}
-         ${etiquetaClara(220, 116, "B")}
-         ${etiquetaClara(220, 136, "E")}`,
-        "Con la cara plana hacia ti y las patas hacia abajo: C, B y E, cada una en su fila. Un 2N2222 tiene otro orden: verifica su datasheet (pinout).",
+        `<path class="cara-mini-v" d="M172 70 h38 a16 16 0 0 1 0 32 h-38 z"/>
+         ${capsula(208, 54, 54, "", "Plana")}
+         <path class="pieza" d="M180 102 L184 94"/>
+         <path class="pieza" d="M192 102 L184 114"/>
+         <path class="pieza" d="M204 102 L184 134"/>
+         ${capsula(152, 94, 28, "", "C")}
+         ${capsula(224, 114, 28, "", "B")}
+         ${capsula(224, 134, 28, "", "E")}`,
+        "Con la cara plana hacia ti y las patas hacia abajo: C, B y E, cada una en su propia fila y orificio. Un 2N2222 tiene otro orden: verifica su datasheet (pinout).",
+        "Con pila 9 V · BC547",
+        false,
       ),
     };
     return notas[id] || "";
@@ -676,6 +1160,11 @@ globalThis.DibujoBanco = (function () {
 
   function guiaMultimetro(modo) {
     const clave = modo === "corriente" || modo === "ohm" ? modo : "tension";
+    const estados = {
+      tension: "Voltaje DC",
+      corriente: "Corriente · mA",
+      ohm: "Resistencia / Ω",
+    };
     const lecturas = { tension: "9.00 V", corriente: "14.89 mA", ohm: "470 Ω" };
     const angulos = { tension: -52, corriente: 28, ohm: 108 };
     const ang = angulos[clave];
@@ -702,17 +1191,18 @@ globalThis.DibujoBanco = (function () {
         const y1 = (-Math.cos(rad) * r1).toFixed(1);
         const x2 = (Math.sin(rad) * r2).toFixed(1);
         const y2 = (-Math.cos(rad) * r2).toFixed(1);
-        const tx = (Math.sin(rad) * 70).toFixed(1);
-        const ty = (-Math.cos(rad) * 70 + 3).toFixed(1);
-        return `<line class="metro-tick" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>
-          <text class="metro-tick-txt" x="${tx}" y="${ty}">${et}</text>`;
+        const tx = (Math.sin(rad) * 71).toFixed(1);
+        const ty = (-Math.cos(rad) * 71 + 3).toFixed(1);
+        const act = a === ang ? " act" : "";
+        return `<line class="metro-tick${act}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>
+          <text class="metro-tick-txt${act}" x="${tx}" y="${ty}">${et}</text>`;
       })
       .join("");
-    return `<svg viewBox="0 0 320 300" class="dibujo metro-svg" role="img" aria-label="Multímetro digital de bolsillo">
-      <rect class="metro-caja" x="36" y="8" width="248" height="284" rx="18"/>
-      <rect class="metro-lcd" x="58" y="24" width="204" height="52" rx="6"/>
-      <text class="metro-lcd-txt" id="metro-lcd" x="250" y="58" text-anchor="end">${lectura}</text>
-      <g class="metro-dial" transform="translate(160,148)">
+    const svg = `<svg viewBox="0 0 320 304" class="dibujo dibujo-visor metro-svg" role="img" aria-label="Multímetro digital de bolsillo">
+      <rect class="metro-caja" x="36" y="10" width="248" height="284" rx="18"/>
+      <rect class="metro-lcd" x="58" y="26" width="204" height="52" rx="6"/>
+      <text class="metro-lcd-txt" id="metro-lcd" x="250" y="60" text-anchor="end">${lectura}</text>
+      <g class="metro-dial" transform="translate(160,150)">
         <circle class="metro-aro" r="78"/>
         <circle class="metro-disco" r="62"/>
         ${ticks}
@@ -728,15 +1218,20 @@ globalThis.DibujoBanco = (function () {
         <text class="metro-borne-txt" x="88" y="286" text-anchor="middle">10A</text>
         <text class="metro-borne-txt" x="160" y="286" text-anchor="middle">VΩmA</text>
         <text class="metro-borne-txt" x="232" y="286" text-anchor="middle">COM</text>
-        <path class="ficha-roja" d="M160 244 V220 H160"/>
-        <circle class="ficha-roja-cabeza" cx="160" cy="214" r="7"/>
-        <path class="ficha-negra" d="M232 244 V220 H232"/>
-        <circle class="ficha-negra-cabeza" cx="232" cy="214" r="7"/>
-        <path class="cable-rojo-guia" d="M160 207 C 160 190, 120 178, 70 170"/>
-        <path class="cable-negro-guia" d="M232 207 C 232 190, 260 178, 290 168"/>
-        <text class="metro-aviso-10a" x="88" y="242" text-anchor="middle">libre</text>
+        <text class="metro-aviso-10a" x="88" y="238" text-anchor="middle">libre</text>
+        <path class="cable-guia-halo" d="M 160 258 C 134 258, 134 220, 108 214 C 82 208, 48 212, 20 202"/>
+        <path class="cable-guia-halo" d="M 232 258 C 258 258, 266 238, 276 220 C 284 206, 294 198, 304 194"/>
+        <path class="cable-rojo-guia" d="M 160 258 C 134 258, 134 220, 108 214 C 82 208, 48 212, 20 202"/>
+        <path class="cable-negro-guia" d="M 232 258 C 258 258, 266 238, 276 220 C 284 206, 294 198, 304 194"/>
+        <circle class="ficha-roja-cabeza" cx="160" cy="258" r="8"/>
+        <circle class="ficha-centro" cx="160" cy="258" r="2.8"/>
+        <circle class="ficha-negra-cabeza" cx="232" cy="258" r="8"/>
+        <circle class="ficha-centro" cx="232" cy="258" r="2.8"/>
+        <circle class="punta-tip roja" cx="20" cy="202" r="3.4"/>
+        <circle class="punta-tip negra" cx="304" cy="194" r="3.4"/>
       </g>
     </svg>`;
+    return visorWrap("", estados[clave], svg);
   }
 
   return {

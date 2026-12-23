@@ -134,8 +134,8 @@
   }
 
   function leerRuta() {
-    const partes = (location.hash || "#/mapa").replace(/^#/, "").split("/").filter(Boolean);
-    return { seccion: partes[0] || "mapa", id: partes[1] || null };
+    const partes = (location.hash || "#/inicio").replace(/^#/, "").split("/").filter(Boolean);
+    return { seccion: partes[0] || "inicio", id: partes[1] || null };
   }
 
   function ir(hash) {
@@ -200,9 +200,9 @@
   function nivelRc(fraccion) {
     const n = document.getElementById("rc-nivel");
     if (!n) return;
-    const alto = Math.max(0, Math.min(24, fraccion * 24));
+    const alto = Math.max(0, Math.min(28, fraccion * 28));
     n.setAttribute("height", alto.toFixed(1));
-    n.setAttribute("y", (42 - alto).toFixed(1));
+    n.setAttribute("y", (58 - alto).toFixed(1));
   }
 
   function hexDe(id) {
@@ -288,16 +288,158 @@
     const mesa = practicaId
       ? `<p><a href="#/practica/${practicaId}"${est.id === "redes" ? ' id="enlace-practica-redes"' : ""}>Ver práctica en protoboard</a></p>`
       : "";
+    const media = est.imagen
+      ? `<figure class="est-media">
+          <img src="${est.imagen}" alt="${est.alt || est.titulo}" width="1280" height="720" loading="eager" />
+          ${est.pie ? `<figcaption>${est.pie}</figcaption>` : ""}
+        </figure>`
+      : "";
+    const gancho = est.gancho ? `<p class="est-gancho">${est.gancho}</p>` : "";
+    const video = est.video
+      ? `<figure class="est-video">
+          <video controls playsinline preload="metadata" src="${est.video}"${est.imagen ? ` poster="${est.imagen}"` : ""}></video>
+        </figure>`
+      : "";
     return `
       <article>
         <p class="kicker">${kicker}</p>
         <h1>${est.titulo}</h1>
         <p class="cita">${est.cita}</p>
+        ${gancho}
+        ${media}
+        ${video}
         ${cuerpo}
         <aside class="llevatelo"><p class="kicker">Concepto clave</p><p>${est.llevatelo}</p></aside>
         ${mesa}
         <button type="button" class="principal" data-accion="sello" data-id="${est.id}">${puesto ? "Completado. Seguir" : "Marcar como completado"}</button>
       </article>`;
+  }
+
+  const MINI_LED_VALORES = [2200, 1500, 1000, 680, 470, 390, 330, 270, 220, 150, 100];
+  let miniLedIdx = 4; // 470 Ω por defecto (brillo seguro con 9 V)
+
+  function syncMiniLed() {
+    const r = MINI_LED_VALORES[miniLedIdx] ?? 470;
+    const vs = M.ESCENAS.led.vs;
+    const vf = M.ESCENAS.led.vf;
+    const i = M.corriente(vs - vf, r);
+    const iMa = i * 1000;
+    const brillo = Math.max(0.15, Math.min(1, iMa / 20));
+    const peligro = iMa > 25;
+    const suave = iMa < 10;
+
+    const bulb = document.getElementById("mini-led-luz");
+    const box = document.getElementById("mini-led-box");
+    if (box) {
+      box.classList.toggle("en-peligro", peligro);
+      box.classList.toggle("en-ideal", !peligro && !suave);
+    }
+    if (bulb) {
+      if (peligro) {
+        bulb.style.setProperty("--led-op", "1");
+        bulb.style.setProperty("--led-color", "#ef4444");
+      } else {
+        bulb.style.setProperty("--led-op", brillo.toFixed(2));
+        bulb.style.setProperty("--led-color", "#f59e0b");
+      }
+    }
+    txt("mini-led-r", M.formatoOhm(r));
+    txt("mini-led-i", M.formatoCorriente(i));
+    const msg = document.getElementById("mini-led-msg");
+    if (msg) {
+      if (peligro) {
+        msg.textContent = "¡Te pasaste! En un banco de pruebas real este LED se quemaría. Aquí no dañas nada: retrocede el control.";
+      } else if (suave) {
+        msg.textContent = "Luz suave y muy segura: la batería dura muchísimo más.";
+      } else {
+        msg.textContent = "¡Brillo ideal! La resistencia frena justo lo necesario para proteger el LED.";
+      }
+    }
+    const slider = document.getElementById("mini-led-ctrl");
+    if (slider && document.activeElement !== slider) slider.value = String(miniLedIdx);
+  }
+
+  function htmlInicio() {
+    const hechas = C.estaciones.filter((est) => state.sellos[est.id]).length;
+    const total = C.estaciones.length;
+    const pct = total ? Math.round((hechas / total) * 100) : 0;
+    const seguir = C.estaciones.find((est) => !state.sellos[est.id]) || C.estaciones[0];
+    const cfg = globalThis.ConfigPublico || {};
+    const form = cfg.formularioOpinion;
+    const escucha = cfg.escuchaActiva !== false && form;
+    return `
+      <section class="hero">
+        <figure class="hero-media">
+          <img src="img/portada.jpg" alt="Protoboard iluminado con LEDs ámbar alimentados por una pila de 9 V" width="1280" height="720" loading="eager" />
+        </figure>
+        <p class="kicker">Electrónica básica · pila de 9 V</p>
+        <h1>Detrás de cada <span>pantalla, dron y canción</span> hay circuitos</h1>
+        <p class="lead">Tu teléfono, un auto eléctrico y tus audífonos funcionan con las mismas ideas que vas a descubrir aquí. Empieza jugando con una pila de 9 V, mira qué pasa al instante y llévalo a tu propio banco de pruebas sin miedo a quemar nada.</p>
+        <div class="hero-acciones">
+          <a class="principal" href="#/estacion/${seguir.id}">${hechas ? `Seguir: ${seguir.titulo}` : "Empezar el recorrido"}</a>
+          <div class="hero-secundarios">
+            <a class="btn-sec" href="#/mapa">Ver temario</a>
+            <a class="btn-sec" href="#/banco">Abrir simulador</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="mini-lab" id="mini-led-box" aria-label="Mini-experimento: enciende un LED sin quemarlo">
+        <div class="mini-lab-cab">
+          <div>
+            <p class="kicker">Pruébalo aquí mismo</p>
+            <h2>¿Cuánta corriente aguanta un LED?</h2>
+          </div>
+          <div class="mini-led-visual" aria-hidden="true">
+            <span class="mini-led-bulbo" id="mini-led-luz"></span>
+            <span class="mini-led-base"></span>
+          </div>
+        </div>
+        <div class="mini-lab-datos">
+          <div><span>Resistencia</span><strong id="mini-led-r">470 Ω</strong></div>
+          <div><span>Corriente</span><strong id="mini-led-i">14,9 mA</strong></div>
+        </div>
+        <label class="mini-lab-slider" for="mini-led-ctrl">
+          <span class="slider-extremos"><span>Más protección</span><span>Más corriente</span></span>
+          <input id="mini-led-ctrl" data-campo="mini-led" type="range" min="0" max="${MINI_LED_VALORES.length - 1}" step="1" value="${miniLedIdx}" />
+        </label>
+        <p class="mini-lab-msg" id="mini-led-msg" aria-live="polite">¡Brillo ideal! La resistencia frena justo lo necesario para proteger el LED.</p>
+      </section>
+
+      ${
+        escucha
+          ? `<div class="aviso-beta"><strong>¿Te sirvió?</strong> Si ya probaste el taller, puedes dejar un comentario breve (opcional). <a href="${form}" target="_blank" rel="noopener">Dejar mi opinión</a></div>`
+          : ""
+      }
+      <div class="inicio-avance">
+        <strong>Tu avance · ${hechas} de ${total} estaciones</strong>
+        <div class="avance" aria-hidden="true"><span style="width:${pct}%"></span></div>
+      </div>
+      <h2 class="inicio-sub">Qué construye un ingeniero electrónico</h2>
+      <div class="rejilla-inicio">
+        <a class="tarjeta-inicio" href="#/estacion/ohm">
+          <span class="icono-caja">${D.icono("ohm")}</span>
+          <strong>Smartphones y consolas</strong>
+          <span class="muted">Circuitos que cuidan la batería y le dan vida a cada pantalla.</span>
+        </a>
+        <a class="tarjeta-inicio" href="#/estacion/llave">
+          <span class="icono-caja">${D.icono("llave")}</span>
+          <strong>Drones y autos eléctricos</strong>
+          <span class="muted">Controlar cuánta energía llega a cada motor en el momento exacto.</span>
+        </a>
+        <a class="tarjeta-inicio" href="#/estacion/led">
+          <span class="icono-caja">${D.icono("led")}</span>
+          <strong>Audio y luces inteligentes</strong>
+          <span class="muted">Componentes que miden, atenúan y encienden al instante.</span>
+        </a>
+        <a class="tarjeta-inicio" href="#/estacion/medir">
+          <span class="icono-caja">${D.icono("medir")}</span>
+          <strong>Tu propio banco de pruebas</strong>
+          <span class="muted">Armar y medir circuitos reales con una pila de 9 V y el multímetro.</span>
+        </a>
+      </div>
+      <p class="hero-nota"><strong>Siempre con la misma pila de 9 V:</strong> las ${total} estaciones y las ${C.practicas.length} prácticas usan valores reales de taller para que lo que pruebas en pantalla coincida con lo que mides en tu banco de pruebas.</p>
+      <a class="btn-sec btn-practicas-inicio" href="#/practicas">Ir a las ${C.practicas.length} prácticas en protoboard</a>`;
   }
 
   function htmlMapa() {
@@ -582,12 +724,20 @@
       return `<button type="button" class="gota-color${tinta}" data-accion="color" data-valor="${color.id}" style="--tinta:${color.hex}" aria-label="${color.nombre}">${marca[color.id] || ""}</button>`;
     }).join("");
     return `
-      <div class="resistor" aria-hidden="true">
-        <div class="pata"></div>
-        <div class="cuerpo">
-          <i id="franja-0"></i><i id="franja-1"></i><i id="franja-2"></i><i id="franja-3"></i>
+      <div class="visor-circuito">
+        <div class="visor-cab">
+          <span class="visor-titulo">Banco de pruebas</span>
+          <span class="visor-estado">4 bandas</span>
         </div>
-        <div class="pata"></div>
+        <div class="visor-resistor">
+          <div class="resistor" aria-hidden="true">
+            <div class="pata"></div>
+            <div class="cuerpo">
+              <i id="franja-0"></i><i id="franja-1"></i><i id="franja-2"></i><i id="franja-3"></i>
+            </div>
+            <div class="pata"></div>
+          </div>
+        </div>
       </div>
       <div class="bandas-elegir">
         <button type="button" data-accion="banda" data-valor="0" id="sel-0"></button>
@@ -660,22 +810,28 @@
   function htmlRc() {
     return `
       <div class="rc-par">
-        <svg id="curva" viewBox="0 0 360 186" class="dibujo" role="img" aria-label="Curva de carga del condensador">
-          <path class="eje" d="M72 148 H344"/>
-          <path class="eje" d="M72 148 V28"/>
-          <path id="rc-trazo" class="trazo" d=""/>
-          <path id="rc-tau" class="pista" d="M126 148 V28"/>
-          <circle id="rc-punto" class="rc-punto" cx="72" cy="148" r="6"/>
-          <text class="etiqueta" x="8" y="20">V</text>
-          <text id="eje-v-fuente" class="etiqueta" x="8" y="44"></text>
-          <text id="eje-v-tau" class="v-sobre" x="8" y="96"></text>
-          <text id="eje-v-cero" class="etiqueta" x="8" y="152"></text>
-          <text class="etiqueta" x="338" y="172">t</text>
-          <text class="etiqueta" x="66" y="170">0</text>
-          <text id="eje-t-tau" class="etiqueta" x="126" y="170">τ</text>
-          <text id="eje-t-5" class="etiqueta" x="300" y="170">5τ</text>
-          <text id="rc-tau-etiq" class="etiqueta" x="132" y="24">τ</text>
-        </svg>
+        <div class="visor-circuito">
+          <div class="visor-cab">
+            <span class="visor-titulo">Banco de pruebas</span>
+            <span class="visor-estado">Curva de carga</span>
+          </div>
+          <svg id="curva" viewBox="0 0 360 186" class="dibujo dibujo-visor" role="img" aria-label="Curva de carga del condensador">
+            <path class="eje" d="M72 148 H344"/>
+            <path class="eje" d="M72 148 V28"/>
+            <path id="rc-trazo" class="trazo" d=""/>
+            <path id="rc-tau" class="pista" d="M126 148 V28"/>
+            <circle id="rc-punto" class="rc-punto" cx="72" cy="148" r="6"/>
+            <text class="etiqueta" x="8" y="20">V</text>
+            <text id="eje-v-fuente" class="etiqueta" x="8" y="44"></text>
+            <text id="eje-v-tau" class="v-sobre" x="8" y="96"></text>
+            <text id="eje-v-cero" class="etiqueta" x="8" y="152"></text>
+            <text class="etiqueta" x="338" y="172">t</text>
+            <text class="etiqueta" x="66" y="170">0</text>
+            <text id="eje-t-tau" class="etiqueta" x="126" y="170">τ</text>
+            <text id="eje-t-5" class="etiqueta" x="300" y="170">5τ</text>
+            <text id="rc-tau-etiq" class="etiqueta" x="132" y="24">τ</text>
+          </svg>
+        </div>
         ${D.rcMini()}
       </div>
       <p class="cifra" id="cifra"></p>
@@ -796,16 +952,19 @@
     const vLamp = M.tension(i, escena.rLampara);
     const vSw = escena.v - vLamp;
     const lazo = document.getElementById("lazo");
+    const visor = document.getElementById("visor-camino");
     const seg = segundosFlujo(i);
     if (lazo) {
       lazo.classList.toggle("vivo", Boolean(seg));
       lazo.style.setProperty("--brillo", String(brilloDe(i)));
       if (seg) lazo.style.setProperty("--flujo", `${seg}s`);
     }
-    const palanca = document.getElementById("palanca");
-    if (palanca) palanca.setAttribute("d", cerrado ? "M148 172 H216" : "");
-    const tecla = document.getElementById("tecla");
-    if (tecla) tecla.setAttribute("transform", cerrado ? "translate(182,158)" : "translate(182,140)");
+    if (visor) visor.classList.toggle("vivo", Boolean(seg));
+    txt("estado-camino", cerrado ? "Cerrado · fluye corriente" : "Abierto · en reposo");
+    const brazo = document.getElementById("palanca-brazo");
+    if (brazo) {
+      brazo.setAttribute("transform", `translate(146,176) rotate(${cerrado ? 0 : -28})`);
+    }
     const boton = document.getElementById("btn-interruptor");
     if (boton) {
       boton.textContent = cerrado ? "Abrir circuito" : "Cerrar circuito";
@@ -1025,6 +1184,7 @@
     marcar("led-vf", led.vf);
     marcar("led-if", led.ifmA);
     const dibujo = document.getElementById("led-dibujo");
+    const visorLed = document.getElementById("visor-led");
     const zig = document.getElementById("zig-led");
     const puente = document.getElementById("puente-led");
     const cuenta = M.resistenciaLed(led.vs, led.vf, led.ifmA);
@@ -1036,6 +1196,11 @@
         dibujo.classList.remove("vivo");
         dibujo.style.setProperty("--brillo", "1");
       }
+      if (visorLed) {
+        visorLed.classList.add("peligro");
+        visorLed.classList.remove("vivo");
+      }
+      txt("estado-led", "¡Sin resistencia!");
       txt("cifra", "Sin límite");
       txt("lectura", "No conectes nunca un LED así.");
       ponerAviso(
@@ -1044,12 +1209,15 @@
       return;
     }
     if (dibujo) dibujo.classList.remove("peligro");
+    if (visorLed) visorLed.classList.remove("peligro");
     if (!cuenta.ok) {
       if (dibujo) {
         dibujo.classList.remove("vivo");
         dibujo.classList.remove("peligro");
         dibujo.style.setProperty("--brillo", "0");
       }
+      if (visorLed) visorLed.classList.remove("vivo");
+      txt("estado-led", "Sin luz · voltaje bajo");
       txt("cifra", "No alcanza");
       txt("lectura", "La fuente no supera la tensión directa del LED, así que no enciende. Sin corriente, no hay resistencia que calcular.");
       ponerAviso("");
@@ -1061,6 +1229,8 @@
       dibujo.classList.toggle("vivo", Boolean(seg));
       dibujo.style.setProperty("--brillo", String(brilloDe(cuenta.corrienteA)));
       if (seg) dibujo.style.setProperty("--flujo", `${seg}s`);
+      if (visorLed) visorLed.classList.toggle("vivo", Boolean(seg));
+      txt("estado-led", "Encendido · protegido");
     }
     txt("cifra", M.formatoOhm(cuenta.e12));
     txt(
@@ -1085,16 +1255,12 @@
     if (rango && document.activeElement !== rango) rango.value = String(Math.round(p * 100));
     const perilla = document.getElementById("perilla");
     if (perilla) perilla.style.setProperty("--p", String(p));
-    const x = 218 - p * 120;
+    const x = 228 - p * 118;
     const cursor = document.getElementById("cursor");
     const punta = document.getElementById("cursor-punta");
-    if (cursor) cursor.setAttribute("d", `M ${x - 18} ${30} L ${x - 6} ${44}`);
-    if (punta) punta.setAttribute("points", `${x},52 ${x - 10},40 ${x - 4},36`);
-    const etiq = document.getElementById("etiq-vout");
-    if (etiq) etiq.setAttribute("x", String(Math.min(300, x + 8)));
-    const salida = document.getElementById("etiq-salida");
-    if (salida) salida.setAttribute("x", String(Math.min(300, x + 8)));
-    txt("etiq-vout", M.formatoTension(vout));
+    if (cursor) cursor.setAttribute("d", `M ${x - 10} 44 L ${x - 2} 62`);
+    if (punta) punta.setAttribute("points", `${x},68 ${x - 9},58 ${x + 1},54`);
+    txt("etiq-vout", `Salida · ${M.formatoTension(vout)}`);
     txt("cifra", M.formatoTension(vout));
     txt(
       "lectura",
@@ -1164,8 +1330,22 @@
     if (!state.rc.playing) return;
     const tau = M.tau(state.rc.r, state.rc.cUf * 1e-6);
     if (!tau) return;
-    const t = ((performance.now() - inicio) / 1000) % (5 * tau);
-    colocarRc(t, tau);
+    const transcurrido = (performance.now() - inicio) / 1000;
+    const tFin = 5 * tau;
+    if (transcurrido >= tFin) {
+      colocarRc(tFin, tau);
+      state.rc.playing = false;
+      rcReloj = null;
+      const esquema = document.getElementById("rc-esquema");
+      const visorRc = document.getElementById("visor-rc");
+      if (esquema) esquema.classList.remove("vivo");
+      if (visorRc) visorRc.classList.remove("vivo");
+      txt("estado-rc", "Cargado (≈ 99 %)");
+      const boton = document.getElementById("btn-rc");
+      if (boton) boton.textContent = "Cargar de nuevo";
+      return;
+    }
+    colocarRc(transcurrido, tau);
     rcReloj = requestAnimationFrame(() => tickRc(inicio));
   }
 
@@ -1174,7 +1354,10 @@
     marcar("rc-c", state.rc.cUf);
     const tau = dibujarCurva();
     const esquema = document.getElementById("rc-esquema");
+    const visorRc = document.getElementById("visor-rc");
     if (esquema) esquema.classList.toggle("vivo", state.rc.playing);
+    if (visorRc) visorRc.classList.toggle("vivo", state.rc.playing);
+    txt("estado-rc", state.rc.playing ? "Cargando…" : "En reposo");
     const boton = document.getElementById("btn-rc");
     if (boton) boton.textContent = state.rc.playing ? "Parar" : "Cargar";
     if (!state.rc.playing && tau) {
@@ -1190,18 +1373,19 @@
     marcar("llave-ic", llave.icmA);
     const diseno = M.disenoLlave(llave.vs, llave.vf, llave.icmA);
     const svg = document.getElementById("llave-svg");
-    const sw = document.getElementById("sw-llave");
+    const visorLlave = document.getElementById("visor-llave");
+    const brazo = document.getElementById("sw-llave-brazo");
     const boton = document.getElementById("btn-pulsar");
     const encendido = Boolean(llave.pulsado && diseno.ok);
-    if (sw) sw.setAttribute("d", encendido ? "M48 58 V86" : "");
-    const teclaLlave = document.getElementById("tecla-llave");
-    if (teclaLlave) teclaLlave.setAttribute("transform", encendido ? "translate(58,72)" : "translate(72,72)");
+    if (brazo) brazo.setAttribute("transform", `translate(66,70) rotate(${encendido ? 0 : -32})`);
     if (svg) {
       svg.classList.toggle("vivo", encendido);
       svg.style.setProperty("--brillo", encendido ? "1" : "0");
       const seg = segundosFlujo(encendido && diseno.ok ? diseno.corrienteConE12A : 0);
       if (seg) svg.style.setProperty("--flujo", `${seg}s`);
     }
+    if (visorLlave) visorLlave.classList.toggle("vivo", encendido);
+    txt("estado-llave", encendido ? "Saturación · encendido" : "Corte · apagado");
     if (boton) {
       boton.textContent = llave.pulsado ? "Abrir switch de base (Corte)" : "Cerrar switch de base (Saturación)";
       boton.setAttribute("aria-pressed", llave.pulsado ? "true" : "false");
@@ -1267,6 +1451,10 @@
     const ruta = leerRuta();
     const sonido = document.getElementById("btn-sonido");
     if (sonido) sonido.setAttribute("aria-pressed", state.sonido ? "true" : "false");
+    if (ruta.seccion === "inicio") {
+      syncMiniLed();
+      return;
+    }
     if (ruta.seccion !== "estacion") return;
     const tabla = {
       camino: syncCamino,
@@ -1284,7 +1472,8 @@
   }
 
   function navActivo(ruta) {
-    if (ruta.seccion === "uso") return "uso";
+    if (ruta.seccion === "inicio") return "inicio";
+    if (ruta.seccion === "uso" || ruta.seccion === "legal") return "uso";
     if (ruta.seccion === "practicas" || ruta.seccion === "practica") return "practicas";
     if (ruta.seccion === "repaso") return "repaso";
     if (ruta.seccion === "banco" || ruta.id === "proto") return "banco";
@@ -1294,32 +1483,61 @@
   function htmlUso() {
     const C = globalThis.ConfigPublico || {};
     const base = C.urlPublica || "https://hernan240254.github.io/primer-banco/";
-    const utm = C.enlaceConUtm || ((m) => `${base}?utm_medium=${m}`);
     const form = C.formularioOpinion;
+    const escucha = C.escuchaActiva !== false && form;
+    const gc = C.goatCounter;
     return `
       <article class="pagina">
         <p class="kicker">Taller 9V</p>
-        <h1>Uso y compartir</h1>
-        <p class="lead">Electrónica básica con pila de 9 V: dibujos animados, simulador y prácticas en protoboard.</p>
+        <h1>Uso del taller</h1>
         <div class="ficha">
-          <p>Material de estudio. No sustituye práctica de laboratorio ni el criterio del profesor.</p>
-          <p><strong>Enlace del taller</strong><br /><a href="${base}" target="_blank" rel="noopener">${base}</a></p>
-          <p class="muted">Móvil: menú del navegador → <strong>Añadir a pantalla de inicio</strong>.</p>
-        </div>
-        <div class="ficha prueba-publica">
-          <h2>Prueba abierta</h2>
-          <p>Comparte el enlace si conoces a alguien que empiece electrónica:</p>
-          <ul class="lista-enlaces">
-            <li><strong>WhatsApp:</strong> <a href="${utm("whatsapp")}">${utm("whatsapp")}</a></li>
-            <li><strong>LinkedIn:</strong> <a href="${utm("linkedin")}">${utm("linkedin")}</a></li>
-          </ul>
+          <p>Material de estudio gratuito en la web. No sustituye la práctica presencial de laboratorio ni el criterio del profesor.</p>
+          <p>El avance de las estaciones y prácticas se guarda <strong>solo en este navegador</strong>. No hay cuentas en servidor. Lee <a href="#/legal">términos y privacidad</a>.</p>
+          <h2>Enlace del taller</h2>
+          <p><strong><a href="${base}" target="_blank" rel="noopener">${base}</a></strong></p>
+          <p class="muted">En el móvil: menú del navegador (⋮) → <strong>Añadir a pantalla de inicio</strong> para abrirlo como app. En el PC puedes guardar el enlace en favoritos.</p>
           ${
-            form
-              ? `<p><a class="principal" href="${form}" target="_blank" rel="noopener">Dejar mi opinión</a></p><p class="muted">En el formulario, indica que probaste <strong>Taller 9V</strong>.</p>`
+            gc
+              ? `<p class="muted">Este sitio usa un contador de visitas agregado (sin identificar personas). Detalle en <a href="#/legal">términos y privacidad</a>.</p>`
               : ""
           }
         </div>
+        ${
+          escucha
+            ? `<div class="ficha prueba-publica">
+          <h2>¿Te sirvió este taller?</h2>
+          <p>Si probaste las estaciones, el simulador o las prácticas, puedes contarnos en dos minutos si te resultó útil o qué mejorarías. Es opcional y no requiere crear cuenta en esta web.</p>
+          <p><a class="principal" href="${form}" target="_blank" rel="noopener">Dejar mi opinión</a></p>
+        </div>`
+            : ""
+        }
         <p><a href="#/mapa">Volver al temario</a></p>
+      </article>`;
+  }
+
+  function htmlLegal() {
+    const gc = globalThis.ConfigPublico?.goatCounter;
+    return `
+      <article class="pagina">
+        <h1>Términos y privacidad</h1>
+        <div class="ficha">
+          <h2>Qué es</h2>
+          <p>Taller didáctico de electrónica básica con pila de 9 V. No sustituye el laboratorio presencial, una certificación ni la supervisión de un profesor.</p>
+          <h2>Datos en el navegador</h2>
+          <p>El avance de estaciones, prácticas y repaso se guarda solo en este navegador (almacenamiento local). No hay cuentas de usuario ni servidor de autenticación.</p>
+          <h2>Gráficos y audio</h2>
+          <p>Los gráficos y circuitos son propios. El audio opcional se genera localmente en el dispositivo.</p>
+          <h2>Acceso</h2>
+          <p>El taller web es gratuito y de estudio.</p>
+          <h2>Formulario de opinión</h2>
+          <p>En <a href="#/uso">Uso</a> puedes enviar comentarios opcionales mediante un formulario externo (Google). No hace falta crear cuenta en este sitio.</p>
+          ${
+            gc
+              ? `<h2>Visitas agregadas</h2><p>Usamos GoatCounter para contar visitas de forma agregada (sin identificar personas ni vender datos). Puedes bloquearlo con tu bloqueador de anuncios si lo prefieres.</p>`
+              : ""
+          }
+        </div>
+        <p><a href="#/uso">Volver a Uso</a></p>
       </article>`;
   }
 
@@ -1341,7 +1559,9 @@
     else if (ruta.seccion === "practica") vista.innerHTML = htmlPractica(ruta.id);
     else if (ruta.seccion === "repaso") vista.innerHTML = htmlRepaso();
     else if (ruta.seccion === "uso") vista.innerHTML = htmlUso();
-    else vista.innerHTML = htmlMapa();
+    else if (ruta.seccion === "legal") vista.innerHTML = htmlLegal();
+    else if (ruta.seccion === "mapa") vista.innerHTML = htmlMapa();
+    else vista.innerHTML = htmlInicio();
     window.scrollTo(0, 0);
     sincronizar();
   }
@@ -1509,7 +1729,10 @@
     if (accion === "rc-play") {
       state.rc.playing = !state.rc.playing;
       const esquema = document.getElementById("rc-esquema");
+      const visorRc = document.getElementById("visor-rc");
       if (esquema) esquema.classList.toggle("vivo", state.rc.playing);
+      if (visorRc) visorRc.classList.toggle("vivo", state.rc.playing);
+      txt("estado-rc", state.rc.playing ? "Cargando…" : "En reposo");
       if (state.rc.playing) {
         if (rcReloj != null) cancelAnimationFrame(rcReloj);
         const inicio = performance.now();
@@ -1601,6 +1824,11 @@
   function entrada(evento) {
     const campo = evento.target.dataset.campo;
     if (!campo) return;
+    if (campo === "mini-led") {
+      miniLedIdx = Math.max(0, Math.min(MINI_LED_VALORES.length - 1, Number(evento.target.value) || 0));
+      syncMiniLed();
+      return;
+    }
     if (campo === "ohm-v") state.ohm.v = Number(evento.target.value);
     if (campo === "ohm-i") state.ohm.iMa = Number(evento.target.value);
     if (campo === "div-p") state.divisor.p = Number(evento.target.value) / 100;
@@ -1612,7 +1840,7 @@
   document.body.addEventListener("input", entrada);
   window.addEventListener("hashchange", pintar);
   aplicarTema(leerTema());
-  if (!location.hash) location.hash = "#/mapa";
+  if (!location.hash) location.hash = "#/inicio";
   else pintar();
 
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
